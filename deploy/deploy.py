@@ -5,6 +5,8 @@ Run from anywhere:  python deploy/deploy.py
 import io, os, sys, tarfile, time
 import paramiko
 
+import utils.transport
+import utils.session
 VPS_IP   = "37.60.249.140"
 VPS_USER = "root"
 VPS_PASS = "A32,S^Meo+?N"
