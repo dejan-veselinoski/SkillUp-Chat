@@ -713,8 +713,21 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
     .contact-row.active .contact-name { color: var(--heading); font-weight: 600; }
+
+    .unread-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7c6cff;
+      flex-shrink: 0;
+      display: none;
+    }
+    :root[data-theme="light"] .unread-dot { background: #5b52c8; }
+    .contact-row.has-unread .unread-dot { display: block; }
 
     /* ─── CHAT SECTION (60%) ─── */
     #chat-section {
@@ -1251,6 +1264,7 @@
         <div class="contact-row active" id="contact-skillup" onclick="selectContact('skillup')">
           <div class="contact-avatar group-avatar" id="skillup-avatar">💬</div>
           <span class="contact-name" id="skillup-name">SkillUp</span>
+          <span class="unread-dot"></span>
         </div>
 
         <!-- Direct Messages -->
@@ -1462,6 +1476,8 @@ let lastMessagesJSON = '';
 let currentConvType = 'skillup'; // 'skillup' | 'dm'
 let currentConvId   = null;
 let lastDMJSON      = '';
+let lastViewedSkillupMsgId = 0;
+let bgTimer         = null;
 
 // ─── CHAT BACKGROUND ILLUSTRATIONS ───────
 (function initChatBg() {
@@ -1568,8 +1584,11 @@ async function authRequest(path, full_name, password, isRegister) {
 
 function logout() {
   clearInterval(pollTimer);
+  clearInterval(bgTimer);
+  bgTimer = null;
   token = null; currentUser = null;
   currentConvType = 'skillup'; currentConvId = null; lastDMJSON = '';
+  lastViewedSkillupMsgId = 0;
   localStorage.removeItem('su_token');
   localStorage.removeItem('su_user');
   clearPhoto(); clearFile(); clearDocSelection();
@@ -1614,7 +1633,8 @@ function openChat() {
   fetchMessages();
   fetchDocuments();
   fetchContactsList();
-  pollTimer = setInterval(fetchMessages, 2500);
+  pollTimer = setInterval(fetchMessages, 2000);
+  bgTimer = setInterval(bgPollUnread, 5000);
   // Refresh user data (ensures is_admin and avatar_url are always current)
   fetch(API_URL + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
     .then(r => r.ok ? r.json() : null)
@@ -1663,7 +1683,11 @@ function renderMessages(messages) {
   const atBottom  = container.scrollHeight - container.scrollTop <= container.clientHeight + 60;
 
   if (isDM) lastDMJSON = newJSON;
-  else lastMessagesJSON = newJSON;
+  else {
+    lastMessagesJSON = newJSON;
+    // Track latest SkillUp message ID so background poll can detect new arrivals
+    if (messages.length) lastViewedSkillupMsgId = Math.max(...messages.map(m => m.id));
+  }
 
   container.innerHTML = messages.map(renderMessage).join('');
 
@@ -2006,6 +2030,7 @@ function renderContactsList(users) {
     return `<div class="contact-row" data-uid="${u.id}" onclick="selectDM(${u.id})">
       ${avatarHtml}
       <span class="contact-name">${esc(u.full_name)}</span>
+      <span class="unread-dot"></span>
     </div>`;
   }).join('');
 }
@@ -2016,8 +2041,9 @@ function selectContact(id) {
     currentConvId   = null;
     lastMessagesJSON = '';
     clearInterval(pollTimer);
-    pollTimer = setInterval(fetchMessages, 2500);
+    pollTimer = setInterval(fetchMessages, 2000);
     fetchMessages();
+    setContactUnread(document.getElementById('contact-skillup'), false);
   }
   document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
   const target = id === 'skillup'
@@ -2039,11 +2065,16 @@ async function selectDM(userId) {
     currentConvId   = conv.id;
     lastDMJSON      = '';
     clearInterval(pollTimer);
-    pollTimer = setInterval(fetchDMMessages, 2500);
+    pollTimer = setInterval(fetchDMMessages, 2000);
     fetchDMMessages();
+    // Mark conversation as read on backend
+    fetch(`${API_URL}/conversations/${conv.id}/read`, {
+      method: 'PUT',
+      headers: { 'Authorization': 'Bearer ' + token }
+    }).catch(() => {});
     document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
     const target = document.querySelector(`.contact-row[data-uid="${userId}"]`);
-    if (target) target.classList.add('active');
+    if (target) { target.classList.add('active'); setContactUnread(target, false); }
   } catch {
     setStatus('Could not open conversation.', true);
   }
@@ -2065,6 +2096,52 @@ async function fetchDMMessages() {
     setStatus('Connection lost…', true);
   } finally {
     isFetching = false;
+  }
+}
+
+// ─── UNREAD BACKGROUND POLL ───────────────
+
+function setContactUnread(rowEl, hasUnread) {
+  if (!rowEl) return;
+  if (hasUnread) rowEl.classList.add('has-unread');
+  else rowEl.classList.remove('has-unread');
+}
+
+async function bgPollUnread() {
+  if (currentConvType === 'skillup') {
+    // Check DMs for unread messages
+    try {
+      const res = await fetch(API_URL + '/conversations', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      const { conversations } = await res.json();
+      conversations.forEach(conv => {
+        if (conv.type !== 'dm') return;
+        const partner = (conv.members || []).find(m => m.id !== currentUser.id);
+        if (!partner) return;
+        setContactUnread(
+          document.querySelector(`.contact-row[data-uid="${partner.id}"]`),
+          conv.unread_count > 0
+        );
+      });
+    } catch {}
+  } else {
+    // Check SkillUp for new messages while we're in a DM
+    try {
+      const res = await fetch(API_URL + '/messages', {
+        headers: { 'Authorization': 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      const { messages } = await res.json();
+      if (!messages.length) return;
+      const maxId = Math.max(...messages.map(m => m.id));
+      if (lastViewedSkillupMsgId === 0) {
+        lastViewedSkillupMsgId = maxId; // init — don't show dot on first check
+      } else if (maxId > lastViewedSkillupMsgId) {
+        setContactUnread(document.getElementById('contact-skillup'), true);
+      }
+    } catch {}
   }
 }
 
