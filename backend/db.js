@@ -98,12 +98,90 @@ async function initDb() {
       created_at    DATETIME DEFAULT CURRENT_TIMESTAMP,
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
+
+    CREATE TABLE IF NOT EXISTS conversations (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      type       TEXT NOT NULL DEFAULT 'group',
+      name       TEXT,
+      avatar_url TEXT,
+      is_default INTEGER NOT NULL DEFAULT 0,
+      created_by INTEGER,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (created_by) REFERENCES users(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS conversation_members (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      conversation_id INTEGER NOT NULL,
+      user_id         INTEGER NOT NULL,
+      joined_at       DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(conversation_id, user_id),
+      FOREIGN KEY (conversation_id) REFERENCES conversations(id),
+      FOREIGN KEY (user_id)         REFERENCES users(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS conversation_messages (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      conversation_id INTEGER NOT NULL,
+      user_id         INTEGER NOT NULL,
+      content         TEXT,
+      type            TEXT NOT NULL DEFAULT 'text',
+      photo_url       TEXT,
+      file_name       TEXT,
+      created_at      DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (conversation_id) REFERENCES conversations(id),
+      FOREIGN KEY (user_id)         REFERENCES users(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS conversation_reactions (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      message_id INTEGER NOT NULL,
+      user_id    INTEGER NOT NULL,
+      emoji      TEXT NOT NULL,
+      UNIQUE(message_id, user_id, emoji),
+      FOREIGN KEY (message_id) REFERENCES conversation_messages(id),
+      FOREIGN KEY (user_id)    REFERENCES users(id)
+    );
+
+    CREATE TABLE IF NOT EXISTS conversation_read_state (
+      user_id               INTEGER NOT NULL,
+      conversation_id       INTEGER NOT NULL,
+      last_read_message_id  INTEGER NOT NULL DEFAULT 0,
+      PRIMARY KEY (user_id, conversation_id),
+      FOREIGN KEY (user_id)         REFERENCES users(id),
+      FOREIGN KEY (conversation_id) REFERENCES conversations(id)
+    );
   `);
 
   persist();
-  // Add file_name column if upgrading from an older schema
+  // Schema migrations
   try { _db.exec('ALTER TABLE messages ADD COLUMN file_name TEXT'); persist(); } catch(e) {}
   try { _db.exec('ALTER TABLE users ADD COLUMN avatar_url TEXT'); persist(); } catch(e) {}
+  try { _db.exec('ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0'); persist(); } catch(e) {}
+  // Seed admin
+  try { _db.exec("UPDATE users SET is_admin = 1 WHERE LOWER(full_name) = 'dejan veselinoski'"); persist(); } catch(e) {}
+
+  // Seed default SkillUp group if it doesn't exist
+  const hasDefault = all('SELECT id FROM conversations WHERE is_default = 1');
+  if (!hasDefault.length) {
+    _db.run("INSERT INTO conversations (type, name, is_default) VALUES ('group', 'SkillUp', 1)");
+    persist();
+  }
+  // Add all existing users to default group
+  const defaultGroup = all('SELECT id FROM conversations WHERE is_default = 1')[0];
+  if (defaultGroup) {
+    const users = all('SELECT id FROM users');
+    users.forEach(u => {
+      try {
+        _db.run(
+          'INSERT OR IGNORE INTO conversation_members (conversation_id, user_id) VALUES (?, ?)',
+          [defaultGroup.id, u.id]
+        );
+      } catch(_) {}
+    });
+    persist();
+  }
+
   console.log('Database ready.');
 }
 

@@ -42,13 +42,20 @@ $SCP "$BACKEND_DIR/ecosystem.config.js"      "root@$VPS_IP:$APP_DIR/"
 $SCP "$BACKEND_DIR/middleware/auth.js"       "root@$VPS_IP:$APP_DIR/middleware/"
 $SCP "$BACKEND_DIR/routes/auth.js"           "root@$VPS_IP:$APP_DIR/routes/"
 $SCP "$BACKEND_DIR/routes/messages.js"       "root@$VPS_IP:$APP_DIR/routes/"
+$SCP "$BACKEND_DIR/routes/documents.js"      "root@$VPS_IP:$APP_DIR/routes/"
 
-# Upload and run the VPS setup script
+# Restart the app — fast path: just reload if PM2 knows the process
 echo ""
-echo "--- Uploading setup script ---"
-$SCP "$SCRIPT_DIR/setup-vps.sh"             "root@$VPS_IP:/tmp/setup-vps.sh"
-$SSH "$REMOTE" "chmod +x /tmp/setup-vps.sh"
+echo "--- Restarting app ---"
+$SSH "$REMOTE" "cd $APP_DIR && (pm2 reload skillup-chat 2>/dev/null || (npm install --production --silent && pm2 start server.js --name skillup-chat)); pm2 save --force"
 
 echo ""
-echo "--- Running setup on VPS ---"
-$SSH "$REMOTE" "bash /tmp/setup-vps.sh"
+echo "--- Health check ---"
+sleep 2
+$SSH "$REMOTE" "curl -s http://localhost:3001/health || curl -s http://localhost:3000/health"
+
+echo ""
+echo "============================================="
+echo "  Deployment complete!"
+echo "  API: http://$VPS_IP:3001"
+echo "============================================="

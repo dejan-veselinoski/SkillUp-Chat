@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkillUp Chat</title>
+  <title>SkillUp</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
   <script>
   (function(){try{var t=localStorage.getItem('su_theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}})();
   </script>
@@ -56,8 +57,28 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 40px 36px;
-      width: 360px;
+      width: 468px;
+      flex-direction: column;
     }
+
+    .field-row {
+      display: flex;
+      gap: 10px;
+    }
+    .field-row input { flex: 1; min-width: 0; }
+
+    .auth-link {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 12px;
+    }
+    .auth-link span {
+      color: #7c6cff;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .auth-link span:hover { color: #6a5ae0; }
 
     .login-logo {
       font-size: 28px;
@@ -165,6 +186,30 @@
     }
     .btn-logout:hover { color: #ff6b6b; background: var(--danger-bg); }
 
+    /* ─── CHAT BACKGROUND ILLUSTRATIONS ─── */
+    #chat-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    #chat-bg span {
+      position: absolute;
+      user-select: none;
+      line-height: 1;
+      filter: grayscale(1) brightness(6);
+      opacity: 0.031;
+    }
+    :root[data-theme="light"] #chat-bg span {
+      filter: grayscale(1) brightness(0.15);
+      opacity: 0.049;
+    }
+    #messages-container, .status-bar, .input-area {
+      position: relative;
+      z-index: 1;
+    }
+
     /* ─── MESSAGES ─── */
     #messages-container {
       flex: 1;
@@ -200,8 +245,101 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      align-self: flex-end;
+      align-self: center;
+      cursor: pointer;
+      transition: opacity 0.15s;
     }
+    .avatar:hover { opacity: 0.85; }
+
+    /* ─── MESSAGE INLINE ACTIONS (Viber-style) ─── */
+    .msg-bubble-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+
+    .msg-actions {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .msg-actions.admin-actions {
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .heart-btn {
+      background: none;
+      border: none;
+      font-size: 15px;
+      cursor: pointer;
+      opacity: 0.55;
+      padding: 3px 4px;
+      border-radius: 50%;
+      line-height: 1;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .heart-btn:hover, .heart-btn.liked { opacity: 1; }
+    .heart-btn.liked { transform: scale(1.15); }
+
+    .emoji-hover-panel {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 14px;
+      padding: 7px;
+      display: none;
+      gap: 2px;
+      flex-wrap: wrap;
+      width: 190px;
+      z-index: 200;
+      box-shadow: 0 8px 24px var(--shadow);
+    }
+    .msg-actions:hover .emoji-hover-panel { display: flex; }
+    /* Transparent bridge that fills the gap so hover doesn't drop mid-way */
+    .msg-actions::before {
+      content: '';
+      position: absolute;
+      bottom: 100%;
+      left: -10px;
+      right: -10px;
+      height: 12px;
+    }
+    .msg-row.own .emoji-hover-panel {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+
+    .del-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 1;
+      padding: 3px 5px;
+      border-radius: 50%;
+      line-height: 1;
+      color: #fff;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { color: #e55; }
+
+    .emoji-opt-sm {
+      font-size: 19px;
+      padding: 3px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.1s;
+      line-height: 1;
+    }
+    .emoji-opt-sm:hover { background: var(--border-2); }
 
     .msg-col {
       display: flex;
@@ -213,6 +351,11 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .msg-meta-name {
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+    .msg-meta-name:hover { opacity: 0.75; }
     .msg-row.own .msg-meta { text-align: right; }
 
     .bubble {
@@ -224,6 +367,11 @@
       word-break: break-word;
     }
     .msg-row.own .bubble { background: #7c6cff; }
+
+    .chat-link { color: #7c9fff; text-decoration: underline; word-break: break-all; }
+    .chat-link:hover { color: #a8c4ff; }
+    .msg-row.own .chat-link { color: #c8d8ff; }
+    .msg-row.own .chat-link:hover { color: #fff; }
 
     .bubble img {
       display: block;
@@ -260,7 +408,10 @@
     .rxn-count { font-size: 11px; color: var(--text-dim); }
 
     .add-rxn {
-      display: none;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      visibility: hidden;
       background: none;
       border: 1px dashed var(--border-2);
       border-radius: 12px;
@@ -270,7 +421,7 @@
       cursor: pointer;
       transition: border-color 0.15s, color 0.15s;
     }
-    .msg-row:hover .add-rxn { display: flex; align-items: center; gap: 3px; }
+    .msg-row:hover .add-rxn { visibility: visible; }
     .add-rxn:hover { border-color: #7c6cff; color: #7c6cff; }
 
     /* ─── EMOJI PICKER ─── */
@@ -480,22 +631,108 @@
     .nav-tab.active { background: var(--surface); color: var(--text); }
     .nav-tab:hover:not(.active) { color: var(--text-soft); }
 
-    /* ─── CHAT PAGE WRAPPER ─── */
-    #chat-page {
+    /* ─── COMBINED SPLIT LAYOUT ─── */
+    #main-split {
       flex: 1;
       display: flex;
-      flex-direction: column;
       overflow: hidden;
     }
 
-    /* ─── DOCUMENTS PAGE ─── */
-    #documents-page {
+    /* ─── CONTACTS SECTION (20%) ─── */
+    #contacts-section {
+      width: 20%;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .contacts-header {
+      padding: 14px 14px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      flex-shrink: 0;
+    }
+
+    .contacts-list {
       flex: 1;
       overflow-y: auto;
-      padding: 20px 16px;
+      display: flex;
       flex-direction: column;
-      gap: 16px;
-      display: none;
+      padding: 0 8px 12px;
+      gap: 2px;
+    }
+
+    .contacts-section-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      padding: 10px 6px 4px;
+    }
+
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+    }
+    .contact-row:hover { background: var(--overlay); }
+    .contact-row.active { background: var(--overlay-2); }
+
+    .contact-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #7c6cff;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+    .contact-avatar.group-avatar { background: #3a3060; font-size: 16px; }
+
+    .contact-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .contact-row.active .contact-name { color: var(--heading); font-weight: 600; }
+
+    /* ─── CHAT SECTION (60%) ─── */
+    #chat-section {
+      width: 60%;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* ─── DOCS SECTION (20%) ─── */
+    #docs-section {
+      width: 20%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 14px;
     }
 
     .doc-upload-zone {
@@ -642,6 +879,119 @@
     .doc-action-btn:hover { border-color: #7c6cff; color: #7c6cff; }
     .doc-del-btn:hover { border-color: #ff6b6b !important; color: #ff6b6b !important; }
 
+    /* ─── DOC DATE FILTER ─── */
+    .doc-date-filter {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .doc-date-input {
+      flex: 1;
+      background: var(--surface-2);
+      border: 1px solid var(--border-2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text);
+      font-size: 12px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .doc-date-input:focus { border-color: #7c6cff; }
+    .doc-date-clear {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .doc-date-clear:hover { color: #ff6b6b; }
+
+    /* ─── CONFIRM DIALOG ─── */
+    #confirm-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    #confirm-overlay.open { display: flex; }
+    #confirm-box {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 18px;
+      padding: 32px 28px 24px;
+      width: 300px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: confirmPop 0.18s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes confirmPop {
+      from { transform: scale(0.85); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+    #confirm-icon { font-size: 36px; margin-bottom: 14px; }
+    #confirm-msg  { font-size: 15px; color: var(--text); margin-bottom: 24px; line-height: 1.5; }
+    #confirm-actions { display: flex; gap: 10px; }
+    #confirm-cancel {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--border-2);
+      background: var(--surface-2); color: var(--text-dim); font-size: 14px; cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    #confirm-cancel:hover { border-color: var(--muted); }
+    #confirm-ok {
+      flex: 1; padding: 10px; border-radius: 10px; border: none;
+      background: #e05260; color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s;
+    }
+    #confirm-ok:hover { background: #c0404e; }
+
+    /* ─── DOC IMAGE PREVIEW OVERLAY ─── */
+    #doc-preview-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+      cursor: zoom-out;
+    }
+    #doc-preview-overlay img {
+      max-width: 90vw;
+      max-height: 80vh;
+      border-radius: 10px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.6);
+      cursor: default;
+    }
+    #doc-preview-name {
+      color: rgba(255,255,255,0.75);
+      font-size: 13px;
+    }
+    #doc-preview-close {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 26px;
+      cursor: pointer;
+      opacity: 0.7;
+      transition: opacity 0.15s;
+    }
+    #doc-preview-close:hover { opacity: 1; }
+
     /* ─── STUDENTS PAGE ─── */
     #students-page {
       flex: 1;
@@ -697,6 +1047,138 @@
 
     .user-badge { cursor: pointer; }
     .user-badge:hover { background: var(--border); color: var(--text-soft); }
+
+    /* ─── STUDENTS PAGINATION ─── */
+    .students-pagination {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; padding: 12px 0;
+    }
+    .pg-btn {
+      background: var(--surface-3); border: 1px solid var(--border-2);
+      color: var(--text-dim); border-radius: 8px; padding: 5px 14px;
+      font-size: 13px; cursor: pointer; transition: border-color 0.15s, color 0.15s;
+    }
+    .pg-btn:hover:not(:disabled) { border-color: #7c6cff; color: #7c6cff; }
+    .pg-btn:disabled { opacity: 0.35; cursor: default; }
+    .pg-info { font-size: 12px; color: var(--muted); }
+
+    /* ─── ADMIN CONTROLS ─── */
+    .admin-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .admin-btn {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--border-2); background: var(--surface-3);
+      color: var(--text-dim); cursor: pointer; transition: all 0.15s; white-space: nowrap;
+    }
+    .admin-btn-del:hover { border-color: #ff6b6b; color: #ff6b6b; background: var(--danger-bg); }
+    .admin-btn-pw:hover  { border-color: #7c6cff; color: #7c6cff; }
+
+    /* ─── USER INFO MODAL ─── */
+    .user-info-modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 28px 24px; width: 300px;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      box-shadow: 0 20px 50px var(--shadow);
+    }
+    .user-info-name { font-size: 18px; font-weight: 700; color: var(--heading); text-align: center; }
+    .user-info-joined { font-size: 12px; color: var(--muted); }
+    .user-info-badge {
+      font-size: 11px; color: #7c6cff; font-weight: 700;
+      background: var(--accent-bg); padding: 2px 8px; border-radius: 10px;
+    }
+
+    /* ─── ADMIN PW MODAL ─── */
+    #admin-pw-overlay, #user-info-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 2001; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ─── PROFILE MODAL ─── */
+    .profile-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 2000;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-avatar-img {
+      width: 20px; height: 20px; border-radius: 50%; object-fit: cover;
+      vertical-align: middle; margin-right: 5px;
+    }
+    .header-avatar-initials {
+      width: 20px; height: 20px; border-radius: 50%; background: #7c6cff; color: #fff;
+      font-size: 8px; font-weight: 700; display: inline-flex; align-items: center;
+      justify-content: center; vertical-align: middle; margin-right: 5px; flex-shrink: 0;
+    }
+    .preset-avatars-section { margin-bottom: 14px; }
+    .preset-avatars-label { font-size: 12px; font-weight: 600; color: var(--text-dim); margin-bottom: 8px; }
+    .preset-avatars-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preset-avatar-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 2px solid transparent;
+      padding: 0; cursor: pointer; overflow: hidden; background: none;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .preset-avatar-btn:hover { transform: scale(1.15); }
+    .preset-avatar-btn.selected { border-color: #7c6cff; box-shadow: 0 0 0 2px #7c6cff44; }
+    .preset-avatar-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    .profile-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 28px;
+      width: 360px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 20px 50px var(--shadow);
+    }
+    .profile-modal-title {
+      font-size: 18px; font-weight: 700; color: var(--heading);
+    }
+    .profile-avatar-row {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .profile-avatar-wrap {
+      position: relative; width: 72px; height: 72px; flex-shrink: 0;
+    }
+    .profile-avatar-img {
+      width: 72px; height: 72px; border-radius: 50%;
+      object-fit: cover; display: block;
+      background: #7c6cff; color: #fff;
+      font-size: 22px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .profile-avatar-change {
+      position: absolute; bottom: 0; right: 0;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #7c6cff; color: #fff;
+      border: 2px solid var(--surface);
+      font-size: 12px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .profile-avatar-change:hover { background: #6a5ae0; }
+    .profile-avatar-hint { font-size: 12px; color: var(--muted); }
+    .profile-field label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .profile-field input {
+      width: 100%;
+      background: var(--surface-3);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .profile-field input:focus { border-color: #7c6cff; }
+    .profile-msg { font-size: 12px; min-height: 16px; }
+    .profile-msg.ok { color: #4caf8f; }
+    .profile-msg.err { color: #ff6b6b; }
+    .profile-actions { display: flex; gap: 10px; }
+    .profile-actions .btn { flex: 1; padding: 10px; }
+    .btn-cancel { background: var(--surface-3); border: 1px solid var(--border-2); color: var(--text); }
+    .btn-cancel:hover { opacity: 0.8; }
   </style>
 </head>
 <body>
@@ -704,96 +1186,206 @@
 <!-- ─── LOGIN SCREEN ─── -->
 <div id="login-screen">
   <button class="btn-theme" id="theme-toggle-login" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle theme">🌙</button>
-  <div class="login-card">
-    <div class="login-logo">SkillUp Chat</div>
-    <div class="login-sub">Enter your name and password to continue</div>
+
+  <!-- Login form -->
+  <div class="login-card" id="login-form" style="display:flex">
+    <div class="login-logo"><img src="assets/logo.jpg" style="width:32px;height:32px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px">SkillUp</div>
+    <div class="login-sub">Welcome back</div>
     <div class="field">
-      <input type="text" id="inp-name" placeholder="Full name" autocomplete="off">
-      <input type="password" id="inp-pass" placeholder="Password" autocomplete="off">
+      <div class="field-row">
+        <input type="text" id="inp-first-login" placeholder="First name" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+        <input type="text" id="inp-last-login" placeholder="Last name" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <input type="password" id="inp-pass" placeholder="Password" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
     </div>
     <button class="btn btn-primary" onclick="doLogin()">Log in</button>
-    <button class="btn btn-secondary" onclick="doRegister()">Create account</button>
     <div class="auth-error" id="auth-error"></div>
+    <div class="auth-link">Don't have an account? <span onclick="showRegister()">Register</span></div>
+  </div>
+
+  <!-- Register form -->
+  <div class="login-card" id="register-form" style="display:none">
+    <div class="login-logo"><img src="assets/logo.jpg" style="width:32px;height:32px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px">SkillUp</div>
+    <div class="login-sub">Create your account</div>
+    <div class="field">
+      <div class="field-row">
+        <input type="text" id="inp-first" placeholder="First name" autocomplete="off" onkeydown="if(event.key==='Enter')doRegister()">
+        <input type="text" id="inp-last" placeholder="Last name" autocomplete="off" onkeydown="if(event.key==='Enter')doRegister()">
+      </div>
+      <input type="password" id="inp-reg-pass" placeholder="Password" autocomplete="off" onkeydown="if(event.key==='Enter')doRegister()">
+      <input type="password" id="inp-reg-pass2" placeholder="Confirm password" autocomplete="off" onkeydown="if(event.key==='Enter')doRegister()">
+    </div>
+    <button class="btn btn-primary" onclick="doRegister()">Create account</button>
+    <div class="auth-error" id="reg-error"></div>
+    <div class="auth-link">Already have an account? <span onclick="showLogin()">Log in</span></div>
   </div>
 </div>
 
 <!-- ─── CHAT SCREEN ─── -->
 <div id="chat-screen">
   <div class="chat-header">
-    <span class="chat-title">SkillUp Chat</span>
+    <span class="chat-title"><img src="assets/logo.jpg" style="width:28px;height:28px;border-radius:7px;object-fit:cover;vertical-align:middle;margin-right:8px">SkillUp</span>
     <div class="nav-tabs">
-      <button class="nav-tab active" id="tab-chat" onclick="showPage('chat')">💬 Chat</button>
-      <button class="nav-tab" id="tab-docs" onclick="showPage('documents')">📁 Documents</button>
+      <button class="nav-tab active" id="tab-main" onclick="showPage('main')">💬 Chat</button>
       <button class="nav-tab" id="tab-students" onclick="showPage('students')">👥 Students</button>
     </div>
     <div class="header-right">
       <button class="btn-theme" onclick="toggleTheme()" title="Toggle light/dark mode" aria-label="Toggle theme">🌙</button>
-      <span class="user-badge" id="user-label"></span>
+      <span class="user-badge" id="user-label" onclick="openProfile()" title="Edit profile"><span id="header-avatar-wrap"></span><span id="header-name"></span></span>
       <button class="btn-logout" onclick="logout()">Sign out</button>
     </div>
   </div>
 
-  <!-- ─── CHAT PAGE ─── -->
-  <div id="chat-page">
-    <div id="messages-container"></div>
-    <div class="status-bar" id="status-bar"></div>
+  <!-- ─── MAIN SPLIT: CONTACTS (20%) + CHAT (60%) + DOCUMENTS (20%) ─── -->
+  <div id="main-split">
 
-    <div class="input-area">
-      <div id="photo-preview">
-        <img id="preview-img" src="" alt="">
-        <span class="preview-info">Photo selected · add a caption below (optional)</span>
-        <button class="btn-remove-photo" onclick="clearPhoto()" title="Remove photo">×</button>
+    <!-- Contacts / Chats Sidebar -->
+    <div id="contacts-section">
+      <div class="contacts-header">Messages</div>
+      <div class="contacts-list" id="contacts-list">
+        <!-- Groups label -->
+        <div class="contacts-section-label">Groups</div>
+
+        <!-- Default SkillUp group (always shown) -->
+        <div class="contact-row active" id="contact-skillup" onclick="selectContact('skillup')">
+          <div class="contact-avatar group-avatar" id="skillup-avatar">💬</div>
+          <span class="contact-name" id="skillup-name">SkillUp</span>
+        </div>
+
+        <!-- Student rows hidden until next phase -->
+        <div id="contacts-students" style="display:none"></div>
       </div>
-      <div id="file-preview">
-        <span class="file-prev-icon">📎</span>
-        <span class="file-prev-name" id="file-preview-name"></span>
-        <span class="preview-info" style="flex-shrink:0">File attached · add a caption below (optional)</span>
-        <button class="btn-remove-file" onclick="clearFile()" title="Remove file">×</button>
+    </div>
+
+    <!-- Chat Section -->
+    <div id="chat-section">
+      <div id="chat-bg"></div>
+      <div id="messages-container"></div>
+      <div class="status-bar" id="status-bar"></div>
+
+      <div class="input-area">
+        <div id="photo-preview">
+          <img id="preview-img" src="" alt="">
+          <span class="preview-info">Photo selected · add a caption below (optional)</span>
+          <button class="btn-remove-photo" onclick="clearPhoto()" title="Remove photo">×</button>
+        </div>
+        <div id="file-preview">
+          <span class="file-prev-icon">📎</span>
+          <span class="file-prev-name" id="file-preview-name"></span>
+          <span class="preview-info" style="flex-shrink:0">File attached · add a caption below (optional)</span>
+          <button class="btn-remove-file" onclick="clearFile()" title="Remove file">×</button>
+        </div>
+        <div class="input-row">
+          <label class="btn-icon" for="photo-input" title="Send a photo">📷</label>
+          <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="onPhotoSelected(this)">
+          <label class="btn-icon" for="doc-input" title="Attach a file (PDF, Word, TXT)">📎</label>
+          <input type="file" id="doc-input" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="onDocSelected(this)">
+          <textarea id="message-input" rows="1" placeholder="Type a message…"
+            onkeydown="onKeyDown(event)"
+            oninput="autoGrow(this)"></textarea>
+          <button class="btn-send" onclick="sendMessage()" title="Send">➤</button>
+        </div>
       </div>
-      <div class="input-row">
-        <label class="btn-icon" for="photo-input" title="Send a photo">📷</label>
-        <input type="file" id="photo-input" accept="image/*" style="display:none" onchange="onPhotoSelected(this)">
-        <label class="btn-icon" for="doc-input" title="Attach a file (PDF, Word, TXT)">📎</label>
-        <input type="file" id="doc-input" accept=".pdf,.doc,.docx,.txt" style="display:none" onchange="onDocSelected(this)">
-        <textarea id="message-input" rows="1" placeholder="Type a message…"
-          onkeydown="onKeyDown(event)"
-          oninput="autoGrow(this)"></textarea>
-        <button class="btn-send" onclick="sendMessage()" title="Send">➤</button>
+    </div>
+
+    <!-- Documents Section -->
+    <div id="docs-section">
+      <div class="doc-section-title" style="padding-top:4px">📁 Documents</div>
+
+      <div class="doc-upload-zone" id="doc-drop-zone"
+           ondragover="onDocDragOver(event)"
+           ondragleave="onDocDragLeave(event)"
+           ondrop="onDocDrop(event)"
+           onclick="triggerDocInput()">
+        <div class="doc-upload-icon">📁</div>
+        <div class="doc-upload-title">Drop files here</div>
+        <div class="doc-upload-sub">Any file type · max 100 MB</div>
+        <button class="doc-browse-btn" onclick="event.stopPropagation(); triggerDocInput()">Browse</button>
+      </div>
+      <input type="file" id="doc-archive-input" style="display:none" onchange="onDocArchiveSelected(this)">
+
+      <div class="doc-selected-card" id="doc-selected-card" style="display:none">
+        <div class="doc-selected-header">
+          <span class="doc-sel-icon" id="doc-sel-icon">📎</span>
+          <span class="doc-sel-name" id="doc-sel-name"></span>
+          <button class="doc-sel-clear" onclick="clearDocSelection()" title="Remove">×</button>
+        </div>
+        <div class="doc-selected-body">
+          <input class="doc-desc-input" id="doc-desc-input" placeholder="Add a description (optional)" maxlength="200">
+          <button class="btn-doc-upload" id="btn-doc-upload" onclick="uploadDocFile()">Upload</button>
+        </div>
+      </div>
+
+      <div class="doc-status" id="doc-status"></div>
+
+      <div class="doc-section-title">Archived</div>
+      <div class="doc-date-filter">
+        <input type="date" id="doc-date-filter" class="doc-date-input" onchange="filterDocsByDate()" onclick="this.showPicker&&this.showPicker()" title="Filter by date">
+        <button class="doc-date-clear" onclick="clearDocDate()" title="Clear filter">✕</button>
+      </div>
+      <div class="doc-list" id="doc-list"></div>
+    </div>
+
+  </div>
+
+  <!-- ─── CONFIRM DIALOG ─── -->
+  <div id="confirm-overlay">
+    <div id="confirm-box">
+      <div id="confirm-icon">🗑️</div>
+      <div id="confirm-msg"></div>
+      <div id="confirm-actions">
+        <button id="confirm-cancel" onclick="confirmResolve(false)">Cancel</button>
+        <button id="confirm-ok" onclick="confirmResolve(true)">Delete</button>
       </div>
     </div>
   </div>
 
-  <!-- ─── DOCUMENTS PAGE ─── -->
-  <div id="documents-page">
-    <div class="doc-upload-zone" id="doc-drop-zone"
-         ondragover="onDocDragOver(event)"
-         ondragleave="onDocDragLeave(event)"
-         ondrop="onDocDrop(event)"
-         onclick="triggerDocInput()">
-      <div class="doc-upload-icon">📁</div>
-      <div class="doc-upload-title">Drop files here to archive them</div>
-      <div class="doc-upload-sub">Files, zip archives — anything the team needs to keep</div>
-      <button class="doc-browse-btn" onclick="event.stopPropagation(); triggerDocInput()">Browse Files</button>
-      <div class="doc-upload-note">Max 100 MB · any file type accepted</div>
-    </div>
-    <input type="file" id="doc-archive-input" style="display:none" onchange="onDocArchiveSelected(this)">
+  <!-- ─── DOC IMAGE PREVIEW OVERLAY ─── -->
+  <div id="doc-preview-overlay" onclick="closeDocPreview()">
+    <button id="doc-preview-close" onclick="closeDocPreview()">✕</button>
+    <img id="doc-preview-img" src="" alt="" onclick="event.stopPropagation()">
+    <div id="doc-preview-name"></div>
+  </div>
 
-    <div class="doc-selected-card" id="doc-selected-card" style="display:none">
-      <div class="doc-selected-header">
-        <span class="doc-sel-icon" id="doc-sel-icon">📎</span>
-        <span class="doc-sel-name" id="doc-sel-name"></span>
-        <button class="doc-sel-clear" onclick="clearDocSelection()" title="Remove">×</button>
+  <!-- ─── PROFILE MODAL ─── -->
+  <div class="profile-overlay" id="profile-overlay" style="display:none" onclick="closeProfileOnOverlay(event)">
+    <div class="profile-modal">
+      <div class="profile-modal-title">Edit Profile</div>
+      <div class="preset-avatars-section">
+        <div class="preset-avatars-label">Choose an avatar</div>
+        <div class="preset-avatars-grid" id="preset-avatars"></div>
       </div>
-      <div class="doc-selected-body">
-        <input class="doc-desc-input" id="doc-desc-input" placeholder="Add a description (optional)" maxlength="200">
-        <button class="btn-doc-upload" id="btn-doc-upload" onclick="uploadDocFile()">Upload</button>
+      <div class="profile-avatar-row">
+        <div class="profile-avatar-wrap">
+          <div id="profile-avatar-display" class="profile-avatar-img"></div>
+          <button class="profile-avatar-change" onclick="document.getElementById('avatar-file-input').click()" title="Upload custom photo">✏️</button>
+          <input type="file" id="avatar-file-input" accept="image/*" style="display:none" onchange="onAvatarSelected(this)">
+        </div>
+        <div class="profile-avatar-hint">Click the pencil to upload a photo<br>Max 5 MB · JPG, PNG, WebP</div>
       </div>
+      <div class="profile-field">
+        <input type="text" id="profile-first-input" placeholder="First name" maxlength="40" onblur="onNameBlur()">
+      </div>
+      <div class="profile-field">
+        <input type="text" id="profile-last-input" placeholder="Last name" maxlength="40" onblur="onNameBlur()">
+      </div>
+      <div class="profile-msg" id="profile-msg"></div>
+
+      <!-- Change Password section -->
+      <hr style="border:none;border-top:1px solid var(--border);margin:0">
+      <div style="font-size:13px;font-weight:600;color:var(--text-dim)">Change Password</div>
+      <div class="profile-field">
+        <input type="password" id="pw-current" placeholder="Current password">
+      </div>
+      <div class="profile-field">
+        <input type="password" id="pw-new" placeholder="New password">
+      </div>
+      <div class="profile-field">
+        <input type="password" id="pw-new2" placeholder="Confirm new password">
+      </div>
+      <div class="profile-msg" id="pw-msg"></div>
+      <button class="btn btn-primary" onclick="changePassword()" style="width:100%">Change Password</button>
     </div>
-
-    <div class="doc-status" id="doc-status"></div>
-
-    <div class="doc-section-title">Archived Documents</div>
-    <div class="doc-list" id="doc-list"></div>
   </div>
 
   <!-- ─── STUDENTS PAGE ─── -->
@@ -807,13 +1399,46 @@
               <th></th>
               <th>Name</th>
               <th>Joined</th>
+              <th id="students-admin-col" style="display:none"></th>
             </tr>
           </thead>
           <tbody id="students-tbody"></tbody>
         </table>
       </div>
+      <div class="students-pagination" id="students-pagination"></div>
     </div>
   </div>
+
+  <!-- ─── ADMIN CHANGE PASSWORD MODAL ─── -->
+  <div id="admin-pw-overlay" style="display:none" onclick="closeAdminPw()">
+    <div class="profile-modal" onclick="event.stopPropagation()">
+      <div class="profile-modal-title">Change Password</div>
+      <div id="admin-pw-username" style="color:var(--muted);font-size:13px;margin-top:-8px"></div>
+      <div class="profile-field">
+        <input type="password" id="admin-pw-input" placeholder="New password">
+      </div>
+      <div class="profile-field">
+        <input type="password" id="admin-pw-input2" placeholder="Confirm new password">
+      </div>
+      <div class="profile-msg" id="admin-pw-msg"></div>
+      <div class="profile-actions">
+        <button class="btn btn-cancel" onclick="closeAdminPw()">Cancel</button>
+        <button class="btn btn-primary" onclick="adminSavePassword()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── USER INFO MODAL ─── -->
+  <div id="user-info-overlay" style="display:none" onclick="closeUserInfo()">
+    <div class="user-info-modal" onclick="event.stopPropagation()">
+      <div id="user-info-avatar"></div>
+      <div class="user-info-name" id="user-info-name"></div>
+      <div class="user-info-joined" id="user-info-joined"></div>
+      <div id="user-info-admin-badge" class="user-info-badge" style="display:none">Admin</div>
+      <button class="btn btn-cancel" style="margin-top:4px;width:100%" onclick="closeUserInfo()">Close</button>
+    </div>
+  </div>
+
 </div>
 
 <script>
@@ -831,6 +1456,31 @@ let pollTimer   = null;
 let isFetching  = false;
 let pendingPhoto = null;
 let pendingFile  = null;
+let lastMessagesJSON = '';
+
+// ─── CHAT BACKGROUND ILLUSTRATIONS ───────
+(function initChatBg() {
+  const container = document.getElementById('chat-bg');
+  if (!container) return;
+  const icons = ['💬','📝','✏️','📚','🎓','⭐','💡','🔑','📖','🏆','✨','🌟','💭','📌','🖊️','🖋️','📐','📏','🔭','🔬','🧠','💎','🎯','🚀','🌈','🎨','🖼️','📊','📈','🎵','🎶','🌸','🍀','⚡','🔥','💫','🌙','☀️','🎪','🎭'];
+  const seed = [
+    [4,5],[18,14],[35,8],[52,3],[69,11],[84,6],[93,18],[8,28],[25,22],[43,31],
+    [61,19],[77,35],[90,27],[14,45],[31,40],[48,52],[65,44],[80,58],[96,42],[6,62],
+    [22,68],[39,75],[57,61],[74,70],[88,80],[11,85],[28,90],[46,83],[63,92],[79,88],
+    [95,76],[16,55],[34,25],[51,78],[68,33],[85,65],[2,38],[40,10],[72,55],[20,98],
+    [10,50],[55,35],[38,80],[82,22],[27,15],[60,95],[44,42],[91,50],[7,76],[50,60],
+    [73,8],[18,60],[87,38],[33,55],[66,72]
+  ];
+  seed.forEach(([left, top], i) => {
+    const span = document.createElement('span');
+    span.textContent = icons[i % icons.length];
+    span.style.left = left + '%';
+    span.style.top  = top  + '%';
+    span.style.fontSize = (18 + (i * 11) % 30) + 'px';
+    span.style.transform = `rotate(${((i * 37) % 60) - 30}deg)`;
+    container.appendChild(span);
+  });
+})();
 
 // ─── THEME ────────────────────────────────
 function applyTheme(t) {
@@ -847,22 +1497,49 @@ applyTheme(localStorage.getItem('su_theme') === 'light' ? 'light' : 'dark');
 
 // ─── AUTH ─────────────────────────────────
 
+function showLogin() {
+  document.getElementById('login-form').style.display = 'flex';
+  document.getElementById('register-form').style.display = 'none';
+  document.getElementById('auth-error').textContent = '';
+}
+
+function showRegister() {
+  document.getElementById('login-form').style.display = 'none';
+  document.getElementById('register-form').style.display = 'flex';
+  document.getElementById('reg-error').textContent = '';
+}
+
+const NAME_RE = /^[A-Za-zÀ-ÿ'\- ]+$/;
+
 async function doRegister() {
-  const name = document.getElementById('inp-name').value.trim();
-  const pass = document.getElementById('inp-pass').value;
-  if (!name || !pass) return setAuthError('Please fill in both fields.');
-  await authRequest('/auth/register', name, pass);
+  const first = document.getElementById('inp-first').value.trim();
+  const last  = document.getElementById('inp-last').value.trim();
+  const pass  = document.getElementById('inp-reg-pass').value;
+  const pass2 = document.getElementById('inp-reg-pass2').value;
+
+  if (!first) return setRegError('First name is required.');
+  if (!last)  return setRegError('Last name is required.');
+  if (first.length < 2) return setRegError('First name must be at least 2 characters.');
+  if (last.length < 2)  return setRegError('Last name must be at least 2 characters.');
+  if (!NAME_RE.test(first)) return setRegError('First name: letters only — no numbers or special characters.');
+  if (!NAME_RE.test(last))  return setRegError('Last name: letters only — no numbers or special characters.');
+  if (!pass)  return setRegError('Password is required.');
+  if (pass !== pass2) return setRegError('Passwords do not match.');
+
+  await authRequest('/auth/register', first + ' ' + last, pass, true);
 }
 
 async function doLogin() {
-  const name = document.getElementById('inp-name').value.trim();
-  const pass = document.getElementById('inp-pass').value;
-  if (!name || !pass) return setAuthError('Please fill in both fields.');
-  await authRequest('/auth/login', name, pass);
+  const first = document.getElementById('inp-first-login').value.trim();
+  const last  = document.getElementById('inp-last-login').value.trim();
+  const pass  = document.getElementById('inp-pass').value;
+  if (!first || !last || !pass) return setAuthError('Please fill in all fields.');
+  await authRequest('/auth/login', first + ' ' + last, pass, false);
 }
 
-async function authRequest(path, full_name, password) {
-  setAuthError('');
+async function authRequest(path, full_name, password, isRegister) {
+  const errId = isRegister ? 'reg-error' : 'auth-error';
+  document.getElementById(errId).textContent = '';
   try {
     const res = await fetch(API_URL + path, {
       method: 'POST',
@@ -870,14 +1547,17 @@ async function authRequest(path, full_name, password) {
       body: JSON.stringify({ full_name, password })
     });
     const data = await res.json();
-    if (!res.ok) return setAuthError(data.error || 'Something went wrong.');
+    if (!res.ok) {
+      document.getElementById(errId).textContent = data.error || 'Something went wrong.';
+      return;
+    }
     token = data.token;
     currentUser = data.user;
     localStorage.setItem('su_token', token);
     localStorage.setItem('su_user', JSON.stringify(currentUser));
     openChat();
   } catch {
-    setAuthError('Cannot reach server. Check API_URL in the code.');
+    document.getElementById(errId).textContent = 'Cannot reach server. Check API_URL in the code.';
   }
 }
 
@@ -888,14 +1568,35 @@ function logout() {
   localStorage.removeItem('su_user');
   clearPhoto(); clearFile(); clearDocSelection();
   document.getElementById('doc-list').innerHTML = '';
-  showPage('chat');
+  showPage('main');
   document.getElementById('chat-screen').style.display = 'none';
   document.getElementById('login-screen').style.display = 'flex';
   document.getElementById('messages-container').innerHTML = '';
+  lastMessagesJSON = '';
 }
 
 function setAuthError(msg) {
   document.getElementById('auth-error').textContent = msg;
+}
+function setRegError(msg) {
+  document.getElementById('reg-error').textContent = msg;
+}
+
+// ─── HEADER BADGE ─────────────────────────
+
+const PRESET_AVATAR_FILES = ['cat.png','dog.png','eagle.png','giraffe.png','gorilla.png','lion.png','meerkat.png','panda.png','penguin.png','polar-bear.png','puppy.png','rabbit.png','sea-lion.png','shark.png','sloth.png','snake.png','swan.png','weasel.png'];
+
+function updateHeaderBadge(user) {
+  const nameEl   = document.getElementById('header-name');
+  const wrapEl   = document.getElementById('header-avatar-wrap');
+  if (nameEl) nameEl.textContent = user.full_name;
+  if (!wrapEl) return;
+  if (user.avatar_url) {
+    wrapEl.innerHTML = `<img class="header-avatar-img" src="${API_URL + user.avatar_url}" alt="">`;
+  } else {
+    const initials = (user.full_name || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    wrapEl.innerHTML = `<span class="header-avatar-initials">${initials}</span>`;
+  }
 }
 
 // ─── CHAT ─────────────────────────────────
@@ -903,9 +1604,21 @@ function setAuthError(msg) {
 function openChat() {
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('chat-screen').style.display = 'flex';
-  document.getElementById('user-label').textContent = currentUser.full_name;
+  updateHeaderBadge(currentUser);
   fetchMessages();
+  fetchDocuments();
+  fetchContactsList();
   pollTimer = setInterval(fetchMessages, 2500);
+  // Refresh user data (ensures is_admin and avatar_url are always current)
+  fetch(API_URL + '/auth/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(r => r.ok ? r.json() : null)
+    .then(data => {
+      if (!data) return;
+      currentUser = { ...currentUser, ...data.user };
+      localStorage.setItem('su_user', JSON.stringify(currentUser));
+      updateHeaderBadge(currentUser);
+    })
+    .catch(() => {});
 }
 
 async function fetchMessages() {
@@ -929,18 +1642,29 @@ async function fetchMessages() {
 // ─── RENDER ───────────────────────────────
 
 function renderMessages(messages) {
-  const container = document.getElementById('messages-container');
-  const atBottom = container.scrollHeight - container.scrollTop <= container.clientHeight + 60;
+  // Skip re-render if the user has text selected (preserves copy/paste)
+  const sel = window.getSelection();
+  if (sel && sel.toString().length > 0) return;
 
+  // Skip re-render if nothing actually changed
+  const newJSON = JSON.stringify(messages);
+  if (newJSON === lastMessagesJSON) return;
+
+  const container = document.getElementById('messages-container');
+  const isFirst   = lastMessagesJSON === '';
+  const atBottom  = container.scrollHeight - container.scrollTop <= container.clientHeight + 60;
+
+  lastMessagesJSON = newJSON;
   container.innerHTML = messages.map(renderMessage).join('');
 
-  if (atBottom) container.scrollTop = container.scrollHeight;
+  // Always scroll to bottom on first load; also scroll when already near the bottom
+  if (isFirst || atBottom) container.scrollTop = container.scrollHeight;
 }
 
 function renderMessage(msg) {
-  const own     = msg.user.id === currentUser.id;
+  const own      = msg.user.id === currentUser.id;
   const initials = msg.user.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-  const time    = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const time     = new Date(msg.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   // Group reactions
   const groups = {};
@@ -956,6 +1680,15 @@ function renderMessage(msg) {
       onclick="toggleReaction(${msg.id}, '${emoji}')">
       ${emoji}<span class="rxn-count">${g.count}</span>
     </button>`).join('');
+
+  // Like button — 👍 highlighted if I already liked
+  const iLiked = !!(groups['👍'] && groups['👍'].mine);
+  const heartIcon = '👍';
+
+  // Emoji hover panel
+  const emojiPanelItems = EMOJIS
+    .map(e => `<span class="emoji-opt-sm" onclick="event.stopPropagation();toggleReaction(${msg.id},'${e}')">${e}</span>`)
+    .join('');
 
   let content = '';
   if (msg.type === 'photo') {
@@ -975,24 +1708,39 @@ function renderMessage(msg) {
       <a class="fc-dl" href="${fileUrl}" target="_blank" title="Download">⬇</a>
     </div>`;
   } else {
-    content = esc(msg.content || '');
+    content = linkify(msg.content || '');
   }
 
+  const uid = msg.user.id;
   const avatarHtml = msg.user.avatar_url
-    ? `<img class="avatar" src="${API_URL + msg.user.avatar_url}" alt="${initials}" style="object-fit:cover">`
-    : `<div class="avatar">${initials}</div>`;
-  const metaHtml   = `<div class="msg-meta">${own ? '' : msg.user.full_name + ' · '}${time}</div>`;
+    ? `<img class="avatar" src="${API_URL + msg.user.avatar_url}" alt="${initials}" style="object-fit:cover" onclick="showUserInfo(${uid})">`
+    : `<div class="avatar" onclick="showUserInfo(${uid})">${initials}</div>`;
+  const metaHtml = `<div class="msg-meta">${own ? '' : `<span class="msg-meta-name" onclick="showUserInfo(${uid})">${msg.user.full_name}</span> · `}${time}</div>`;
+
+  const isAdmin = !!(currentUser && currentUser.is_admin);
+  const heartBtn = `<button class="heart-btn ${iLiked ? 'liked' : ''}" onclick="toggleReaction(${msg.id},'👍')">${heartIcon}</button>`;
+  const delBtn = `<button class="del-btn" title="Delete message" onclick="deleteMessage(${msg.id})">🗑</button>`;
+  const emojiPanel = `<div class="emoji-hover-panel">${emojiPanelItems}</div>`;
+
+  let actionsHtml;
+  if (isAdmin) {
+    actionsHtml = `<div class="msg-actions admin-actions">${heartBtn}${emojiPanel}${delBtn}</div>`;
+  } else if (own) {
+    actionsHtml = `<div class="msg-actions">${delBtn}</div>`;
+  } else {
+    actionsHtml = `<div class="msg-actions">${heartBtn}${emojiPanel}</div>`;
+  }
 
   return `
     <div class="msg-row ${own ? 'own' : 'other'}">
       ${own ? '' : avatarHtml}
       <div class="msg-col">
         ${metaHtml}
-        <div class="bubble">${content}</div>
-        <div class="reactions-row">
-          ${reactionHtml}
-          <button class="add-rxn" onclick="openEmojiPicker(event, ${msg.id})">+ 😊</button>
+        <div class="msg-bubble-row">
+          <div class="bubble">${content}</div>
+          ${actionsHtml}
         </div>
+        ${reactionHtml ? `<div class="reactions-row">${reactionHtml}</div>` : ''}
       </div>
       ${own ? avatarHtml : ''}
     </div>`;
@@ -1003,6 +1751,17 @@ function esc(str) {
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;')
     .replace(/\n/g,'<br>');
+}
+
+function linkify(text) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g);
+  return parts.map((part, i) => {
+    if (i % 2 === 1) {
+      const escaped = esc(part);
+      return `<a href="${escaped}" target="_blank" rel="noopener noreferrer" class="chat-link">${escaped}</a>`;
+    }
+    return esc(part);
+  }).join('');
 }
 
 // ─── SEND ─────────────────────────────────
@@ -1122,6 +1881,42 @@ function clearPhoto() {
   document.getElementById('preview-img').src = '';
 }
 
+// ─── CONFIRM DIALOG ───────────────────────
+let _confirmResolve = null;
+function showConfirm(msg, icon = '🗑️', okLabel = 'Delete') {
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirm-icon').textContent = icon;
+  document.getElementById('confirm-ok').textContent = okLabel;
+  document.getElementById('confirm-overlay').classList.add('open');
+  return new Promise(res => { _confirmResolve = res; });
+}
+function confirmResolve(val) {
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if (_confirmResolve) { _confirmResolve(val); _confirmResolve = null; }
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') confirmResolve(false); });
+
+// ─── DELETE MESSAGE ───────────────────────
+
+async function deleteMessage(messageId) {
+  if (!await showConfirm('Delete this message?')) return;
+  try {
+    const res = await fetch(`${API_URL}/messages/${messageId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Failed to delete message.');
+      return;
+    }
+    lastMessagesJSON = '';
+    await fetchMessages();
+  } catch {
+    alert('Failed to delete message.');
+  }
+}
+
 // ─── REACTIONS ────────────────────────────
 
 async function toggleReaction(messageId, emoji) {
@@ -1137,32 +1932,6 @@ async function toggleReaction(messageId, emoji) {
   }
 }
 
-function openEmojiPicker(e, messageId) {
-  e.stopPropagation();
-  document.querySelectorAll('.emoji-picker').forEach(el => el.remove());
-
-  const picker = document.createElement('div');
-  picker.className = 'emoji-picker';
-
-  EMOJIS.forEach(emoji => {
-    const span = document.createElement('span');
-    span.className = 'emoji-opt';
-    span.textContent = emoji;
-    span.onclick = ev => {
-      ev.stopPropagation();
-      picker.remove();
-      toggleReaction(messageId, emoji);
-    };
-    picker.appendChild(span);
-  });
-
-  const rect = e.currentTarget.getBoundingClientRect();
-  picker.style.left = Math.min(rect.left, window.innerWidth - 240) + 'px';
-  picker.style.bottom = (window.innerHeight - rect.top + 8) + 'px';
-  document.body.appendChild(picker);
-
-  document.addEventListener('click', () => picker.remove(), { once: true });
-}
 
 // ─── HELPERS ──────────────────────────────
 
@@ -1175,19 +1944,63 @@ function setStatus(msg, isError = false) {
 // ─── PAGE NAVIGATION ──────────────────────
 
 function showPage(page) {
-  document.getElementById('tab-chat').classList.toggle('active', page === 'chat');
-  document.getElementById('tab-docs').classList.toggle('active', page === 'documents');
-  document.getElementById('tab-students').classList.toggle('active', page === 'students');
-  document.getElementById('chat-page').style.display      = page === 'chat'      ? 'flex' : 'none';
-  document.getElementById('documents-page').style.display = page === 'documents' ? 'flex' : 'none';
-  document.getElementById('students-page').style.display  = page === 'students'  ? 'flex' : 'none';
-  if (page === 'documents') fetchDocuments();
-  if (page === 'students')  fetchStudents();
+  const isStudents = page === 'students';
+  document.getElementById('tab-main').classList.toggle('active', !isStudents);
+  document.getElementById('tab-students').classList.toggle('active', isStudents);
+  document.getElementById('main-split').style.display    = isStudents ? 'none' : 'flex';
+  document.getElementById('students-page').style.display = isStudents ? 'flex' : 'none';
+  if (isStudents) {
+    studentsPage = 1;
+    fetchStudents();
+  }
+}
+
+// ─── CONTACTS SIDEBAR ─────────────────────
+
+async function fetchContactsList() {
+  try {
+    const res = await fetch(API_URL + '/auth/users', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) return;
+    const { users } = await res.json();
+    renderContactsList(users);
+  } catch { /* non-critical — sidebar just stays empty */ }
+}
+
+function renderContactsList(users) {
+  const container = document.getElementById('contacts-students');
+  if (!container) return;
+  const others = users.filter(u => u.id !== currentUser.id);
+  if (!others.length) {
+    container.innerHTML = '<div style="padding:6px 8px;font-size:12px;color:var(--muted)">No other students yet</div>';
+    return;
+  }
+  container.innerHTML = others.map(u => {
+    const initials = u.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const avatarHtml = u.avatar_url
+      ? `<img class="contact-avatar" src="${API_URL + u.avatar_url}" alt="${initials}" style="object-fit:cover">`
+      : `<div class="contact-avatar">${initials}</div>`;
+    return `<div class="contact-row" onclick="selectContact('dm-${u.id}')">
+      ${avatarHtml}
+      <span class="contact-name">${esc(u.full_name)}</span>
+    </div>`;
+  }).join('');
+}
+
+function selectContact(id) {
+  document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
+  const target = id === 'skillup'
+    ? document.getElementById('contact-skillup')
+    : document.querySelector(`.contact-row[onclick="selectContact('${id}')"]`);
+  if (target) target.classList.add('active');
+  // Future: switch active chat context here
 }
 
 // ─── DOCUMENTS ────────────────────────────
 
 let pendingDocFile = null;
+let allDocs = [];
 
 async function fetchDocuments() {
   try {
@@ -1196,19 +2009,40 @@ async function fetchDocuments() {
     });
     if (res.status === 401) return logout();
     const { documents } = await res.json();
-    renderDocuments(documents);
+    allDocs = documents;
+    filterDocsByDate();
   } catch {
     setDocStatus('Could not load documents.', 'error');
   }
 }
 
-function renderDocuments(docs) {
+function filterDocsByDate() {
+  const el = document.getElementById('doc-date-filter');
+  if (!el) return renderDocuments(allDocs);
+  if (!el.value) el.value = new Date().toISOString().slice(0, 10);
+  const val = el.value;
+  if (!val) return renderDocuments(allDocs);
+  const filtered = allDocs.filter(d => {
+    return new Date(d.created_at).toISOString().slice(0, 10) === val;
+  });
+  renderDocuments(filtered, true);
+}
+
+function clearDocDate() {
+  const el = document.getElementById('doc-date-filter');
+  if (el) el.value = '';
+  renderDocuments(allDocs);
+}
+
+const IMAGE_EXTS = new Set(['jpg','jpeg','png','gif','webp','svg','bmp']);
+
+function renderDocuments(docs, isFiltered) {
   const list = document.getElementById('doc-list');
   if (!docs.length) {
-    list.innerHTML = `<div class="doc-empty">
-      <div class="doc-empty-icon">📂</div>
-      No documents archived yet. Be the first to upload one!
-    </div>`;
+    const msg = isFiltered
+      ? 'No documents found for the selected date.'
+      : 'No documents archived yet. Be the first to upload one!';
+    list.innerHTML = `<div class="doc-empty"><div class="doc-empty-icon">📂</div>${msg}</div>`;
     return;
   }
   list.innerHTML = docs.map(renderDocCard).join('');
@@ -1220,25 +2054,42 @@ function renderDocCard(doc) {
   const date    = fmtDocDate(doc.created_at);
   const isOwn   = doc.uploader.id === currentUser.id;
   const fileUrl = API_URL + doc.file_url;
+  const ext     = (doc.original_name || '').split('.').pop().toLowerCase();
+  const isImage = IMAGE_EXTS.has(ext);
   const descHtml = doc.description
     ? `<div class="doc-card-desc">${esc(doc.description)}</div>` : '';
   const delBtn = isOwn
     ? `<button class="doc-action-btn doc-del-btn" onclick="deleteDocument(${doc.id})" title="Delete">🗑️</button>` : '';
 
+  const previewAttr = isImage
+    ? `onclick="previewDocImage('${fileUrl}','${esc(doc.original_name)}')" style="cursor:pointer"`
+    : '';
+
   return `<div class="doc-card">
-    <span class="doc-card-icon">${icon}</span>
+    <span class="doc-card-icon" ${previewAttr}>${icon}</span>
     <div class="doc-card-info">
-      <div class="doc-card-name">${esc(doc.original_name)}</div>
+      <div class="doc-card-name" ${previewAttr}>${esc(doc.original_name)}</div>
       ${descHtml}
       <div class="doc-card-meta">
         <span class="doc-uploader">${esc(doc.uploader.full_name)}</span> · ${date}${size}
       </div>
     </div>
     <div class="doc-card-actions">
-      <a class="doc-action-btn" href="${fileUrl}" target="_blank" title="Download">⬇</a>
+      <a class="doc-action-btn" href="${fileUrl}" download title="Download">⬇</a>
       ${delBtn}
     </div>
   </div>`;
+}
+
+function previewDocImage(url, name) {
+  document.getElementById('doc-preview-img').src = url;
+  document.getElementById('doc-preview-name').textContent = name;
+  document.getElementById('doc-preview-overlay').style.display = 'flex';
+}
+
+function closeDocPreview() {
+  document.getElementById('doc-preview-overlay').style.display = 'none';
+  document.getElementById('doc-preview-img').src = '';
 }
 
 function docIcon(filename) {
@@ -1345,7 +2196,7 @@ async function uploadDocFile() {
 }
 
 async function deleteDocument(docId) {
-  if (!confirm('Remove this file from the archive? This cannot be undone.')) return;
+  if (!await showConfirm('Remove this file from the archive?', '🗂️', 'Remove')) return;
   try {
     const res = await fetch(`${API_URL}/documents/${docId}`, {
       method: 'DELETE',
@@ -1366,32 +2217,368 @@ function setDocStatus(msg, type = '') {
 
 // ─── STUDENTS PAGE ────────────────────────────
 
-function fetchStudents() {
-  const dummyUsers = [
-    { id: 1, full_name: 'Alice Johnson',   avatar_url: null, created_at: '2025-01-10T09:00:00Z' },
-    { id: 2, full_name: 'Bob Smith',        avatar_url: null, created_at: '2025-01-11T10:30:00Z' },
-    { id: 3, full_name: 'Carol Williams',   avatar_url: null, created_at: '2025-01-12T08:15:00Z' },
-    { id: 4, full_name: 'David Brown',      avatar_url: null, created_at: '2025-01-13T14:00:00Z' },
-    { id: 5, full_name: 'Eva Martinez',     avatar_url: null, created_at: '2025-01-14T11:45:00Z' },
-  ];
-  renderStudents(dummyUsers);
+let studentsPage = 1;
+let allStudents  = [];
+const STUDENTS_PER_PAGE = 10;
+
+async function fetchStudents() {
+  try {
+    const res = await fetch(API_URL + '/auth/users', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.status === 401) return logout();
+    const { users } = await res.json();
+    allStudents = users;
+    studentsPage = 1;
+    renderStudents();
+  } catch {
+    document.getElementById('students-tbody').innerHTML =
+      '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px">Could not load students.</td></tr>';
+  }
 }
 
-function renderStudents(users) {
-  const tbody = document.getElementById('students-tbody');
-  tbody.innerHTML = users.map(u => {
-    const initials = u.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
-    const avatarHtml = u.avatar_url
-      ? `<img src="${API_URL + u.avatar_url}" class="st-avatar-img" alt="${initials}">`
-      : `<div class="avatar" style="width:34px;height:34px;font-size:12px;flex-shrink:0">${initials}</div>`;
-    const isMe = u.id === currentUser.id ? ' <span class="st-you">you</span>' : '';
-    const date = new Date(u.created_at).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
-    return `<tr>
-      <td class="st-avatar-cell">${avatarHtml}</td>
-      <td class="st-name">${esc(u.full_name)}${isMe}</td>
-      <td class="st-date">${date}</td>
-    </tr>`;
+function renderStudents() {
+  const isAdmin = !!(currentUser && currentUser.is_admin);
+  document.getElementById('students-admin-col').style.display = isAdmin ? '' : 'none';
+
+  const tbody    = document.getElementById('students-tbody');
+  const total    = allStudents.length;
+  const pages    = Math.max(1, Math.ceil(total / STUDENTS_PER_PAGE));
+  if (studentsPage > pages) studentsPage = pages;
+  const start    = (studentsPage - 1) * STUDENTS_PER_PAGE;
+  const pageUsers = allStudents.slice(start, start + STUDENTS_PER_PAGE);
+  const colSpan  = isAdmin ? 4 : 3;
+
+  if (!pageUsers.length) {
+    tbody.innerHTML = `<tr><td colspan="${colSpan}" style="text-align:center;color:var(--muted);padding:20px">No students found.</td></tr>`;
+  } else {
+    tbody.innerHTML = pageUsers.map(u => {
+      const initials = u.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const avatarHtml = u.avatar_url
+        ? `<img src="${API_URL + u.avatar_url}" class="st-avatar-img" alt="${initials}">`
+        : `<div class="avatar" style="width:34px;height:34px;font-size:12px;flex-shrink:0;cursor:default">${initials}</div>`;
+      const isMe = u.id === currentUser.id ? ' <span class="st-you">you</span>' : '';
+      const isAdminBadge = u.is_admin ? ' <span class="user-info-badge" style="font-size:10px">Admin</span>' : '';
+      const date = new Date(u.created_at).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+      const adminCell = isAdmin && u.id !== currentUser.id && !u.is_admin
+        ? `<td><div class="admin-actions">
+            <button class="admin-btn admin-btn-pw" onclick="openAdminPw(${u.id},'${esc(u.full_name)}')">Change PW</button>
+            <button class="admin-btn admin-btn-del" onclick="adminDeleteUser(${u.id},'${esc(u.full_name)}')">Remove</button>
+          </div></td>`
+        : (isAdmin ? '<td></td>' : '');
+      return `<tr>
+        <td class="st-avatar-cell">${avatarHtml}</td>
+        <td class="st-name">${esc(u.full_name)}${isMe}${isAdminBadge}</td>
+        <td class="st-date">${date}</td>
+        ${adminCell}
+      </tr>`;
+    }).join('');
+  }
+
+  // Pagination
+  const pg = document.getElementById('students-pagination');
+  if (pages <= 1) { pg.innerHTML = ''; return; }
+  pg.innerHTML = `
+    <button class="pg-btn" onclick="studentsGoPage(${studentsPage - 1})" ${studentsPage === 1 ? 'disabled' : ''}>← Prev</button>
+    <span class="pg-info">Page ${studentsPage} of ${pages}</span>
+    <button class="pg-btn" onclick="studentsGoPage(${studentsPage + 1})" ${studentsPage === pages ? 'disabled' : ''}>Next →</button>`;
+}
+
+function studentsGoPage(p) {
+  studentsPage = p;
+  renderStudents();
+}
+
+// ─── ADMIN ────────────────────────────────
+
+let adminTargetId = null;
+
+function openAdminPw(userId, userName) {
+  adminTargetId = userId;
+  document.getElementById('admin-pw-username').textContent = 'For: ' + userName;
+  document.getElementById('admin-pw-input').value = '';
+  document.getElementById('admin-pw-input2').value = '';
+  document.getElementById('admin-pw-msg').textContent = '';
+  document.getElementById('admin-pw-overlay').style.display = 'flex';
+}
+function closeAdminPw() {
+  document.getElementById('admin-pw-overlay').style.display = 'none';
+  adminTargetId = null;
+}
+
+async function adminSavePassword() {
+  const pw  = document.getElementById('admin-pw-input').value;
+  const pw2 = document.getElementById('admin-pw-input2').value;
+  const msgEl = document.getElementById('admin-pw-msg');
+  if (!pw) return (msgEl.textContent = 'Password is required.');
+  if (pw !== pw2) return (msgEl.textContent = 'Passwords do not match.');
+  msgEl.textContent = 'Saving…';
+  try {
+    const res = await fetch(`${API_URL}/auth/users/${adminTargetId}/password`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ new_password: pw })
+    });
+    const data = await res.json();
+    if (!res.ok) return (msgEl.textContent = data.error || 'Failed.');
+    msgEl.className = 'profile-msg ok';
+    msgEl.textContent = 'Password updated!';
+    setTimeout(closeAdminPw, 900);
+  } catch {
+    msgEl.textContent = 'Could not reach server.';
+  }
+}
+
+async function adminDeleteUser(userId, userName) {
+  if (!await showConfirm(`Remove "${userName}" from the platform?`, '👤', 'Remove')) return;
+  try {
+    const res = await fetch(`${API_URL}/auth/users/${userId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) {
+      const d = await res.json();
+      return alert(d.error || 'Delete failed.');
+    }
+    await fetchStudents();
+  } catch {
+    alert('Could not reach server.');
+  }
+}
+
+// ─── USER INFO MODAL ──────────────────────
+
+async function showUserInfo(userId) {
+  try {
+    const res = await fetch(`${API_URL}/auth/users/${userId}`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) return;
+    const { user } = await res.json();
+    const initials = user.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const avatarEl = document.getElementById('user-info-avatar');
+    if (user.avatar_url) {
+      avatarEl.innerHTML = `<img src="${API_URL + user.avatar_url}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;display:block">`;
+    } else {
+      avatarEl.innerHTML = `<div class="avatar" style="width:72px;height:72px;font-size:22px;cursor:default">${initials}</div>`;
+    }
+    document.getElementById('user-info-name').textContent = user.full_name;
+    document.getElementById('user-info-joined').textContent =
+      'Joined ' + new Date(user.created_at).toLocaleDateString([], { day: '2-digit', month: 'short', year: 'numeric' });
+    const badge = document.getElementById('user-info-admin-badge');
+    badge.style.display = user.is_admin ? 'inline-block' : 'none';
+    document.getElementById('user-info-overlay').style.display = 'flex';
+  } catch {}
+}
+function closeUserInfo() {
+  document.getElementById('user-info-overlay').style.display = 'none';
+}
+
+// ─── PROFILE ──────────────────────────────
+
+function renderProfileAvatar(user) {
+  const el = document.getElementById('profile-avatar-display');
+  if (user.avatar_url) {
+    el.innerHTML = `<img src="${API_URL + user.avatar_url}" alt="avatar" style="width:72px;height:72px;border-radius:50%;object-fit:cover;display:block">`;
+  } else {
+    const initials = (user.full_name || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    el.innerHTML = '';
+    el.textContent = initials;
+    el.style.cssText = 'width:72px;height:72px;border-radius:50%;background:#7c6cff;color:#fff;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center';
+  }
+}
+
+function splitFullName(full) {
+  const parts = (full || '').trim().split(/\s+/);
+  const first = parts[0] || '';
+  const last  = parts.slice(1).join(' ') || '';
+  return { first, last };
+}
+
+function populateNameFields(user) {
+  const { first, last } = splitFullName(user.full_name);
+  document.getElementById('profile-first-input').value = first;
+  document.getElementById('profile-last-input').value  = last;
+}
+
+async function openProfile() {
+  setProfileMsg('');
+  populateNameFields(currentUser);
+  document.getElementById('pw-current').value = '';
+  document.getElementById('pw-new').value = '';
+  document.getElementById('pw-new2').value = '';
+  document.getElementById('pw-msg').textContent = '';
+  renderProfileAvatar(currentUser);
+  renderPresetAvatars();
+  document.getElementById('profile-overlay').style.display = 'flex';
+
+  // Fetch fresh profile data
+  try {
+    const res = await fetch(API_URL + '/auth/me', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.ok) {
+      const { user } = await res.json();
+      currentUser = { ...currentUser, ...user };
+      localStorage.setItem('su_user', JSON.stringify(currentUser));
+      populateNameFields(currentUser);
+      renderProfileAvatar(currentUser);
+      renderPresetAvatars();
+    }
+  } catch {}
+}
+
+function closeProfile() {
+  document.getElementById('profile-overlay').style.display = 'none';
+  setProfileMsg('');
+}
+
+function closeProfileOnOverlay(e) {
+  if (e.target === document.getElementById('profile-overlay')) closeProfile();
+}
+
+function onNameBlur() {
+  // Wait briefly — if focus moves to the other name field, don't save yet
+  setTimeout(() => {
+    const active = document.activeElement;
+    if (active && (active.id === 'profile-first-input' || active.id === 'profile-last-input')) return;
+    saveProfileName();
+  }, 150);
+}
+
+async function saveProfileName() {
+  const first = document.getElementById('profile-first-input').value.trim();
+  const last  = document.getElementById('profile-last-input').value.trim();
+  const name  = [first, last].filter(Boolean).join(' ');
+  if (!name) return setProfileMsg('Name cannot be empty.', true);
+  if (name === currentUser.full_name) return;
+
+  setProfileMsg('Saving…');
+  try {
+    const res = await fetch(API_URL + '/auth/me', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ full_name: name })
+    });
+    const data = await res.json();
+    if (!res.ok) return setProfileMsg(data.error || 'Save failed.', true);
+
+    token = data.token;
+    currentUser = data.user;
+    localStorage.setItem('su_token', token);
+    localStorage.setItem('su_user', JSON.stringify(currentUser));
+    updateHeaderBadge(currentUser);
+    setProfileMsg('Saved!', false);
+    setTimeout(() => setProfileMsg(''), 2000);
+  } catch {
+    setProfileMsg('Could not reach server.', true);
+  }
+}
+
+// kept for any internal callers
+async function saveProfile() { return saveProfileName(); }
+
+async function onAvatarSelected(input) {
+  const file = input.files[0];
+  if (!file) return;
+  input.value = '';
+
+  if (file.size > 5 * 1024 * 1024) return setProfileMsg('Image must be under 5 MB.', true);
+
+  setProfileMsg('Uploading…');
+  const fd = new FormData();
+  fd.append('avatar', file);
+
+  try {
+    const res = await fetch(API_URL + '/auth/me/avatar', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: fd
+    });
+    const data = await res.json();
+    if (!res.ok) return setProfileMsg(data.error || 'Upload failed.', true);
+
+    currentUser = { ...currentUser, avatar_url: data.avatar_url };
+    localStorage.setItem('su_user', JSON.stringify(currentUser));
+    renderProfileAvatar(currentUser);
+    updateHeaderBadge(currentUser);
+    setProfileMsg('Photo updated!', false);
+    // Reset so messages re-render with new avatar
+    lastMessagesJSON = '';
+    renderPresetAvatars();
+  } catch {
+    setProfileMsg('Upload failed.', true);
+  }
+}
+
+function renderPresetAvatars() {
+  const container = document.getElementById('preset-avatars');
+  if (!container) return;
+  container.innerHTML = PRESET_AVATAR_FILES.map(f => {
+    const selected = currentUser.avatar_url === `/avatars/${f}`;
+    const label = f.replace('.png', '').replace(/-/g, ' ');
+    return `<button class="preset-avatar-btn${selected ? ' selected' : ''}" data-file="${f}" onclick="selectPresetAvatar('${f}')" title="${label}"><img src="assets/Avatars/${f}" alt="${label}"></button>`;
   }).join('');
+}
+
+async function selectPresetAvatar(filename) {
+  setProfileMsg('Saving…');
+  try {
+    const res = await fetch(API_URL + '/auth/me/avatar/preset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ filename })
+    });
+    const data = await res.json();
+    if (!res.ok) return setProfileMsg(data.error || 'Failed.', true);
+    currentUser = { ...currentUser, avatar_url: data.avatar_url };
+    localStorage.setItem('su_user', JSON.stringify(currentUser));
+    renderProfileAvatar(currentUser);
+    updateHeaderBadge(currentUser);
+    setProfileMsg('Avatar updated!', false);
+    lastMessagesJSON = '';
+    renderPresetAvatars();
+  } catch {
+    setProfileMsg('Could not reach server.', true);
+  }
+}
+
+function setProfileMsg(msg, isError = false) {
+  const el = document.getElementById('profile-msg');
+  el.textContent = msg;
+  el.className = 'profile-msg' + (isError ? ' err' : msg ? ' ok' : '');
+}
+
+async function changePassword() {
+  const current = document.getElementById('pw-current').value;
+  const nw      = document.getElementById('pw-new').value;
+  const nw2     = document.getElementById('pw-new2').value;
+  const msgEl   = document.getElementById('pw-msg');
+  if (!current) return (msgEl.textContent = 'Enter your current password.');
+  if (!nw)      return (msgEl.textContent = 'Enter a new password.');
+  if (nw !== nw2) return (msgEl.textContent = 'New passwords do not match.');
+  msgEl.textContent = 'Saving…';
+  try {
+    const res = await fetch(API_URL + '/auth/me/password', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ current_password: current, new_password: nw })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      msgEl.className = 'profile-msg err';
+      msgEl.textContent = data.error || 'Failed.';
+      return;
+    }
+    msgEl.className = 'profile-msg ok';
+    msgEl.textContent = 'Password changed!';
+    document.getElementById('pw-current').value = '';
+    document.getElementById('pw-new').value = '';
+    document.getElementById('pw-new2').value = '';
+  } catch {
+    msgEl.className = 'profile-msg err';
+    msgEl.textContent = 'Could not reach server.';
+  }
 }
 
 // ─── INIT ─────────────────────────────────

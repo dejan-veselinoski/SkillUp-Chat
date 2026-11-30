@@ -173,13 +173,18 @@ router.post('/file', auth, docUpload.single('file'), (req, res) => {
   res.status(201).json(formatMessage(row, []));
 });
 
-// DELETE /messages/:id — delete a message (author only)
+// DELETE /messages/:id — delete a message (author or admin)
 router.delete('/:id', auth, (req, res) => {
   const messageId = parseInt(req.params.id, 10);
 
   const message = db.get('SELECT id, user_id FROM messages WHERE id = ?', [messageId]);
   if (!message) return res.status(404).json({ error: 'Message not found' });
-  if (message.user_id !== req.user.id) return res.status(403).json({ error: 'You can only delete your own messages' });
+
+  const caller  = db.get('SELECT is_admin FROM users WHERE id = ?', [req.user.id]);
+  const isAdmin = !!(caller && caller.is_admin);
+  if (!isAdmin && message.user_id !== req.user.id) {
+    return res.status(403).json({ error: 'You can only delete your own messages' });
+  }
 
   db.run('DELETE FROM reactions WHERE message_id = ?', [messageId]);
   db.run('DELETE FROM messages WHERE id = ?', [messageId]);
