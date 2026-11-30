@@ -1253,8 +1253,9 @@
           <span class="contact-name" id="skillup-name">SkillUp</span>
         </div>
 
-        <!-- Student rows hidden until next phase -->
-        <div id="contacts-students" style="display:none"></div>
+        <!-- Direct Messages -->
+        <div class="contacts-section-label">Direct Messages</div>
+        <div id="contacts-students"></div>
       </div>
     </div>
 
@@ -1446,7 +1447,7 @@
 // ════════════════════════════════════════════
 //  CONFIGURE THIS before testing locally or on VPS
 // ════════════════════════════════════════════
-const API_URL = 'http://37.60.249.140:3001'; // VPS
+const API_URL = 'http://37.60.249.140:5050'; // VPS (proxied through nginx)
 // ════════════════════════════════════════════
 
 const EMOJIS = ['👍','❤️','😂','🔥','😮','😢','👏','🎉','🙏','💯','😍','🤔'];
@@ -1458,6 +1459,9 @@ let isFetching  = false;
 let pendingPhoto = null;
 let pendingFile  = null;
 let lastMessagesJSON = '';
+let currentConvType = 'skillup'; // 'skillup' | 'dm'
+let currentConvId   = null;
+let lastDMJSON      = '';
 
 // ─── CHAT BACKGROUND ILLUSTRATIONS ───────
 (function initChatBg() {
@@ -1565,6 +1569,7 @@ async function authRequest(path, full_name, password, isRegister) {
 function logout() {
   clearInterval(pollTimer);
   token = null; currentUser = null;
+  currentConvType = 'skillup'; currentConvId = null; lastDMJSON = '';
   localStorage.removeItem('su_token');
   localStorage.removeItem('su_user');
   clearPhoto(); clearFile(); clearDocSelection();
@@ -1649,13 +1654,17 @@ function renderMessages(messages) {
 
   // Skip re-render if nothing actually changed
   const newJSON = JSON.stringify(messages);
-  if (newJSON === lastMessagesJSON) return;
+  const isDM    = currentConvType === 'dm';
+  const prevJSON = isDM ? lastDMJSON : lastMessagesJSON;
+  if (newJSON === prevJSON) return;
 
   const container = document.getElementById('messages-container');
-  const isFirst   = lastMessagesJSON === '';
+  const isFirst   = prevJSON === '';
   const atBottom  = container.scrollHeight - container.scrollTop <= container.clientHeight + 60;
 
-  lastMessagesJSON = newJSON;
+  if (isDM) lastDMJSON = newJSON;
+  else lastMessagesJSON = newJSON;
+
   container.innerHTML = messages.map(renderMessage).join('');
 
   // Always scroll to bottom on first load; also scroll when already near the bottom
@@ -1768,8 +1777,11 @@ function linkify(text) {
 // ─── SEND ─────────────────────────────────
 
 async function sendMessage() {
-  const input   = document.getElementById('message-input');
-  const caption = input.value.trim();
+  const input     = document.getElementById('message-input');
+  const caption   = input.value.trim();
+  const isDM      = currentConvType === 'dm';
+  const baseUrl   = isDM ? `${API_URL}/conversations/${currentConvId}` : API_URL;
+  const refreshFn = isDM ? fetchDMMessages : fetchMessages;
 
   if (pendingFile) {
     const fd = new FormData();
@@ -1780,14 +1792,14 @@ async function sendMessage() {
     input.style.height = '';
     try {
       setStatus('Uploading…');
-      const res = await fetch(API_URL + '/messages/file', {
+      const res = await fetch(`${baseUrl}/messages/file`, {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + token },
         body: fd
       });
       if (!res.ok) throw new Error();
       setStatus('');
-      await fetchMessages();
+      await refreshFn();
     } catch {
       setStatus('Upload failed.', true);
     }
@@ -1803,14 +1815,14 @@ async function sendMessage() {
     input.style.height = '';
     try {
       setStatus('Uploading…');
-      const res = await fetch(API_URL + '/messages/photo', {
+      const res = await fetch(`${baseUrl}/messages/photo`, {
         method: 'POST',
         headers: { 'Authorization': 'Bearer ' + token },
         body: fd
       });
       if (!res.ok) throw new Error();
       setStatus('');
-      await fetchMessages();
+      await refreshFn();
     } catch {
       setStatus('Upload failed.', true);
     }
@@ -1822,12 +1834,12 @@ async function sendMessage() {
   input.style.height = '';
 
   try {
-    await fetch(API_URL + '/messages', {
+    await fetch(`${baseUrl}/messages`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ content: caption })
     });
-    await fetchMessages();
+    await refreshFn();
   } catch {
     setStatus('Failed to send.', true);
   }
@@ -1901,8 +1913,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') confirmResol
 
 async function deleteMessage(messageId) {
   if (!await showConfirm('Delete this message?')) return;
+  const isDM = currentConvType === 'dm';
+  const url  = isDM
+    ? `${API_URL}/conversations/${currentConvId}/messages/${messageId}`
+    : `${API_URL}/messages/${messageId}`;
   try {
-    const res = await fetch(`${API_URL}/messages/${messageId}`, {
+    const res = await fetch(url, {
       method: 'DELETE',
       headers: { 'Authorization': 'Bearer ' + token }
     });
@@ -1911,8 +1927,8 @@ async function deleteMessage(messageId) {
       alert(data.error || 'Failed to delete message.');
       return;
     }
-    lastMessagesJSON = '';
-    await fetchMessages();
+    if (isDM) { lastDMJSON = ''; await fetchDMMessages(); }
+    else { lastMessagesJSON = ''; await fetchMessages(); }
   } catch {
     alert('Failed to delete message.');
   }
@@ -1921,13 +1937,18 @@ async function deleteMessage(messageId) {
 // ─── REACTIONS ────────────────────────────
 
 async function toggleReaction(messageId, emoji) {
+  const isDM = currentConvType === 'dm';
+  const url  = isDM
+    ? `${API_URL}/conversations/${currentConvId}/messages/${messageId}/react`
+    : `${API_URL}/messages/${messageId}/react`;
   try {
-    await fetch(`${API_URL}/messages/${messageId}/react`, {
+    await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ emoji })
     });
-    await fetchMessages();
+    if (isDM) await fetchDMMessages();
+    else await fetchMessages();
   } catch {
     setStatus('Reaction failed.', true);
   }
@@ -1982,7 +2003,7 @@ function renderContactsList(users) {
     const avatarHtml = u.avatar_url
       ? `<img class="contact-avatar" src="${API_URL + u.avatar_url}" alt="${initials}" style="object-fit:cover">`
       : `<div class="contact-avatar">${initials}</div>`;
-    return `<div class="contact-row" onclick="selectContact('dm-${u.id}')">
+    return `<div class="contact-row" data-uid="${u.id}" onclick="selectDM(${u.id})">
       ${avatarHtml}
       <span class="contact-name">${esc(u.full_name)}</span>
     </div>`;
@@ -1990,12 +2011,61 @@ function renderContactsList(users) {
 }
 
 function selectContact(id) {
+  if (id === 'skillup') {
+    currentConvType = 'skillup';
+    currentConvId   = null;
+    lastMessagesJSON = '';
+    clearInterval(pollTimer);
+    pollTimer = setInterval(fetchMessages, 2500);
+    fetchMessages();
+  }
   document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
   const target = id === 'skillup'
     ? document.getElementById('contact-skillup')
-    : document.querySelector(`.contact-row[onclick="selectContact('${id}')"]`);
+    : document.querySelector(`.contact-row[data-uid="${id}"]`);
   if (target) target.classList.add('active');
-  // Future: switch active chat context here
+}
+
+async function selectDM(userId) {
+  try {
+    const res = await fetch(`${API_URL}/conversations/dm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ user_id: userId })
+    });
+    if (!res.ok) return setStatus('Could not open conversation.', true);
+    const conv = await res.json();
+    currentConvType = 'dm';
+    currentConvId   = conv.id;
+    lastDMJSON      = '';
+    clearInterval(pollTimer);
+    pollTimer = setInterval(fetchDMMessages, 2500);
+    fetchDMMessages();
+    document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
+    const target = document.querySelector(`.contact-row[data-uid="${userId}"]`);
+    if (target) target.classList.add('active');
+  } catch {
+    setStatus('Could not open conversation.', true);
+  }
+}
+
+async function fetchDMMessages() {
+  if (!currentConvId) return;
+  if (isFetching) return;
+  isFetching = true;
+  try {
+    const res = await fetch(`${API_URL}/conversations/${currentConvId}/messages`, {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (res.status === 401) return logout();
+    const { messages } = await res.json();
+    setStatus('');
+    renderMessages(messages);
+  } catch {
+    setStatus('Connection lost…', true);
+  } finally {
+    isFetching = false;
+  }
 }
 
 // ─── DOCUMENTS ────────────────────────────
