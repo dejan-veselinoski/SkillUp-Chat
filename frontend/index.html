@@ -926,6 +926,224 @@
     }
     .doc-date-clear:hover { color: #ff6b6b; }
 
+    /* ─── CONTACTS ADD BUTTON ─── */
+    .contacts-section-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 6px 4px;
+    }
+    .contacts-section-row .contacts-section-label { padding: 0; flex: 1; }
+    .contacts-add-btn {
+      background: none;
+      border: 1px solid var(--border-2);
+      color: var(--muted);
+      border-radius: 6px;
+      width: 22px; height: 22px;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .contacts-add-btn:hover { color: #7c6cff; border-color: #7c6cff; }
+
+    /* ─── GROUP MENU BUTTON ─── */
+    .group-menu-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 15px;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.15s, color 0.15s, background 0.15s;
+      line-height: 1;
+    }
+    .contact-row:hover .group-menu-btn,
+    .contact-row.active .group-menu-btn { opacity: 1; }
+    .group-menu-btn:hover { color: var(--text); background: var(--overlay); }
+
+    /* ─── GROUP ACTION MENU ─── */
+    .group-action-menu {
+      display: none;
+      position: fixed;
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 11px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+      z-index: 9000;
+      min-width: 160px;
+      padding: 6px;
+      animation: confirmPop 0.12s cubic-bezier(.34,1.56,.64,1);
+    }
+    .group-action-menu.open { display: block; }
+    .gam-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.12s;
+      white-space: nowrap;
+    }
+    .gam-item:hover { background: var(--overlay); }
+    .gam-item.danger { color: #e05260; }
+    .gam-item.danger:hover { background: rgba(224,82,96,0.12); }
+
+    /* ─── MODALS (shared) ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      z-index: 9500;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 18px;
+      padding: 24px;
+      width: 400px;
+      max-width: 94vw;
+      max-height: 88vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+      animation: confirmPop 0.18s cubic-bezier(.34,1.56,.64,1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--heading);
+    }
+    .modal-close-btn {
+      background: none; border: none;
+      color: var(--muted); font-size: 16px; cursor: pointer;
+      border-radius: 50%; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .modal-close-btn:hover { color: var(--text); background: var(--overlay); }
+    .modal-input {
+      background: var(--surface-3);
+      border: 1px solid var(--border-2);
+      border-radius: 10px;
+      padding: 11px 13px;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .modal-input:focus { border-color: #7c6cff; }
+    .modal-input::placeholder { color: var(--muted); }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .modal-btn-cancel {
+      flex: 1; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border-2);
+      background: var(--surface-2); color: var(--text-dim);
+      font-size: 14px; cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .modal-btn-cancel:hover { border-color: var(--muted); }
+    .modal-btn-primary {
+      flex: 1; padding: 10px; border-radius: 10px; border: none;
+      background: #7c6cff; color: #fff;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .modal-btn-primary:hover { background: #6a5ae0; }
+    .modal-btn-primary:disabled { background: #3a3060; color: #666; cursor: default; }
+    .cg-err { font-size: 12px; color: #e05260; min-height: 16px; }
+
+    /* ─── CREATE GROUP SPECIFICS ─── */
+    .cg-box { width: 440px; }
+    .cg-avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cg-avatar-wrap {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      border: 2px dashed var(--border-2);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+    .cg-avatar-wrap:hover { border-color: #7c6cff; }
+    .cg-avatar-emoji { font-size: 24px; }
+    .cg-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .cg-avatar-hint { font-size: 12px; color: var(--text-dim); line-height: 1.6; }
+    .cg-avatar-hint span { color: var(--muted); font-size: 11px; }
+    .cg-members-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .cg-required { color: #e05260; }
+    .cg-members-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+    }
+    .cg-member-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.12s;
+      user-select: none;
+    }
+    .cg-member-row:hover { background: var(--overlay); }
+    .cg-member-row.selected { background: var(--accent-bg); }
+    .cg-member-check {
+      width: 18px; height: 18px;
+      border: 2px solid var(--border-2);
+      border-radius: 5px;
+      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      color: #fff;
+      background: transparent;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .cg-member-row.selected .cg-member-check {
+      background: #7c6cff;
+      border-color: #7c6cff;
+    }
+    .rg-box { width: 360px; }
+
     /* ─── CONFIRM DIALOG ─── */
     #confirm-overlay {
       display: none;
@@ -1257,8 +1475,11 @@
     <div id="contacts-section">
       <div class="contacts-header">Messages</div>
       <div class="contacts-list" id="contacts-list">
-        <!-- Groups label -->
-        <div class="contacts-section-label">Groups</div>
+        <!-- Groups label + create button -->
+        <div class="contacts-section-row">
+          <span class="contacts-section-label">Groups</span>
+          <button class="contacts-add-btn" onclick="openCreateGroup()" title="New group">＋</button>
+        </div>
 
         <!-- Default SkillUp group (always shown) -->
         <div class="contact-row active" id="contact-skillup" onclick="selectContact('skillup')">
@@ -1266,6 +1487,9 @@
           <span class="contact-name" id="skillup-name">SkillUp</span>
           <span class="unread-dot"></span>
         </div>
+
+        <!-- User-created groups -->
+        <div id="contacts-groups"></div>
 
         <!-- Direct Messages -->
         <div class="contacts-section-label">Direct Messages</div>
@@ -1355,6 +1579,61 @@
       </div>
     </div>
   </div>
+
+  <!-- ─── CREATE GROUP MODAL ─── -->
+  <div id="cg-overlay" class="modal-overlay" onclick="closeCGOnBg(event)">
+    <div class="modal-box cg-box">
+      <div class="modal-header">
+        <span>Create Group</span>
+        <button class="modal-close-btn" onclick="closeCreateGroup()">✕</button>
+      </div>
+
+      <!-- Avatar -->
+      <div class="cg-avatar-row">
+        <div class="cg-avatar-wrap" id="cg-avatar-wrap" onclick="document.getElementById('cg-avatar-input').click()" title="Upload group avatar">
+          <span id="cg-avatar-preview" class="cg-avatar-emoji">👥</span>
+        </div>
+        <div class="cg-avatar-hint">Group avatar<br><span>optional · click to upload</span></div>
+        <input type="file" id="cg-avatar-input" accept="image/*" style="display:none" onchange="onCGAvatarSelected(this)">
+      </div>
+
+      <!-- Name -->
+      <input class="modal-input" id="cg-name-input" type="text" placeholder="Group name (optional)" maxlength="80">
+
+      <!-- Members -->
+      <div class="cg-members-label">Add members <span class="cg-required">*</span></div>
+      <div class="cg-members-list" id="cg-members-list"></div>
+      <div class="cg-err" id="cg-err"></div>
+
+      <div class="modal-actions">
+        <button class="modal-btn-cancel" onclick="closeCreateGroup()">Cancel</button>
+        <button class="modal-btn-primary" onclick="submitCreateGroup()">Create →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── RENAME GROUP MODAL ─── -->
+  <div id="rg-overlay" class="modal-overlay" onclick="closeRGOnBg(event)">
+    <div class="modal-box rg-box">
+      <div class="modal-header">
+        <span>Rename Group</span>
+        <button class="modal-close-btn" onclick="closeRenameGroup()">✕</button>
+      </div>
+      <input class="modal-input" id="rg-name-input" type="text" placeholder="New group name" maxlength="80"
+        onkeydown="if(event.key==='Enter')submitRenameGroup()">
+      <div class="cg-err" id="rg-err"></div>
+      <div class="modal-actions">
+        <button class="modal-btn-cancel" onclick="closeRenameGroup()">Cancel</button>
+        <button class="modal-btn-primary" onclick="submitRenameGroup()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── GROUP ACTION MENU ─── -->
+  <div id="group-action-menu" class="group-action-menu"></div>
+
+  <!-- Hidden input for group avatar update -->
+  <input type="file" id="group-avatar-input" accept="image/*" style="display:none" onchange="onGroupAvatarSelected(this)">
 
   <!-- ─── DOC IMAGE PREVIEW OVERLAY ─── -->
   <div id="doc-preview-overlay" onclick="closeDocPreview()">
@@ -1473,11 +1752,17 @@ let isFetching  = false;
 let pendingPhoto = null;
 let pendingFile  = null;
 let lastMessagesJSON = '';
-let currentConvType = 'skillup'; // 'skillup' | 'dm'
+let currentConvType = 'skillup'; // 'skillup' | 'dm' | 'group'
 let currentConvId   = null;
 let lastDMJSON      = '';
 let lastViewedSkillupMsgId = 0;
 let bgTimer         = null;
+let lastGroupsJSON  = '';
+let cgSelectedIds   = new Set(); // selected member IDs in create-group modal
+let cgPendingAvatar = null;      // File for new group avatar
+let currentMenuConvId = null;    // which group's action menu is open
+let renameTargetId  = null;      // conv ID being renamed
+let groupAvatarTargetId = null;  // conv ID getting new avatar
 
 // ─── CHAT BACKGROUND ILLUSTRATIONS ───────
 (function initChatBg() {
@@ -1588,7 +1873,8 @@ function logout() {
   bgTimer = null;
   token = null; currentUser = null;
   currentConvType = 'skillup'; currentConvId = null; lastDMJSON = '';
-  lastViewedSkillupMsgId = 0;
+  lastViewedSkillupMsgId = 0; lastGroupsJSON = '';
+  closeGroupMenu();
   localStorage.removeItem('su_token');
   localStorage.removeItem('su_user');
   clearPhoto(); clearFile(); clearDocSelection();
@@ -1633,6 +1919,7 @@ function openChat() {
   fetchMessages();
   fetchDocuments();
   fetchContactsList();
+  fetchGroupList();
   pollTimer = setInterval(fetchMessages, 2000);
   bgTimer = setInterval(bgPollUnread, 5000);
   // Refresh user data (ensures is_admin and avatar_url are always current)
@@ -1673,16 +1960,16 @@ function renderMessages(messages) {
   if (sel && sel.toString().length > 0) return;
 
   // Skip re-render if nothing actually changed
-  const newJSON = JSON.stringify(messages);
-  const isDM    = currentConvType === 'dm';
-  const prevJSON = isDM ? lastDMJSON : lastMessagesJSON;
+  const newJSON  = JSON.stringify(messages);
+  const isConv   = currentConvType !== 'skillup';
+  const prevJSON = isConv ? lastDMJSON : lastMessagesJSON;
   if (newJSON === prevJSON) return;
 
   const container = document.getElementById('messages-container');
   const isFirst   = prevJSON === '';
   const atBottom  = container.scrollHeight - container.scrollTop <= container.clientHeight + 60;
 
-  if (isDM) lastDMJSON = newJSON;
+  if (isConv) lastDMJSON = newJSON;
   else {
     lastMessagesJSON = newJSON;
     // Track latest SkillUp message ID so background poll can detect new arrivals
@@ -1803,9 +2090,9 @@ function linkify(text) {
 async function sendMessage() {
   const input     = document.getElementById('message-input');
   const caption   = input.value.trim();
-  const isDM      = currentConvType === 'dm';
-  const baseUrl   = isDM ? `${API_URL}/conversations/${currentConvId}` : API_URL;
-  const refreshFn = isDM ? fetchDMMessages : fetchMessages;
+  const isConv    = currentConvType !== 'skillup';
+  const baseUrl   = isConv ? `${API_URL}/conversations/${currentConvId}` : API_URL;
+  const refreshFn = isConv ? fetchDMMessages : fetchMessages;
 
   if (pendingFile) {
     const fd = new FormData();
@@ -1937,8 +2224,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') confirmResol
 
 async function deleteMessage(messageId) {
   if (!await showConfirm('Delete this message?')) return;
-  const isDM = currentConvType === 'dm';
-  const url  = isDM
+  const isConv = currentConvType !== 'skillup';
+  const url    = isConv
     ? `${API_URL}/conversations/${currentConvId}/messages/${messageId}`
     : `${API_URL}/messages/${messageId}`;
   try {
@@ -1951,7 +2238,7 @@ async function deleteMessage(messageId) {
       alert(data.error || 'Failed to delete message.');
       return;
     }
-    if (isDM) { lastDMJSON = ''; await fetchDMMessages(); }
+    if (isConv) { lastDMJSON = ''; await fetchDMMessages(); }
     else { lastMessagesJSON = ''; await fetchMessages(); }
   } catch {
     alert('Failed to delete message.');
@@ -1961,8 +2248,8 @@ async function deleteMessage(messageId) {
 // ─── REACTIONS ────────────────────────────
 
 async function toggleReaction(messageId, emoji) {
-  const isDM = currentConvType === 'dm';
-  const url  = isDM
+  const isConv = currentConvType !== 'skillup';
+  const url    = isConv
     ? `${API_URL}/conversations/${currentConvId}/messages/${messageId}/react`
     : `${API_URL}/messages/${messageId}/react`;
   try {
@@ -1971,7 +2258,7 @@ async function toggleReaction(messageId, emoji) {
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
       body: JSON.stringify({ emoji })
     });
-    if (isDM) await fetchDMMessages();
+    if (isConv) await fetchDMMessages();
     else await fetchMessages();
   } catch {
     setStatus('Reaction failed.', true);
@@ -2036,6 +2323,7 @@ function renderContactsList(users) {
 }
 
 function selectContact(id) {
+  closeGroupMenu();
   if (id === 'skillup') {
     currentConvType = 'skillup';
     currentConvId   = null;
@@ -2099,6 +2387,346 @@ async function fetchDMMessages() {
   }
 }
 
+// ─── GROUP LIST ───────────────────────────
+
+async function fetchGroupList() {
+  try {
+    const res = await fetch(API_URL + '/conversations', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) return;
+    const { conversations } = await res.json();
+    renderGroupList(conversations);
+  } catch {}
+}
+
+function renderGroupList(conversations) {
+  const groups = conversations.filter(c => c.type === 'group' && !c.is_default);
+  const container = document.getElementById('contacts-groups');
+  if (!container) return;
+
+  // Structural JSON (excludes unread_count so we don't re-render just for dots)
+  const structJSON = JSON.stringify(groups.map(c => ({
+    id: c.id, name: c.name, avatar_url: c.avatar_url, created_by: c.created_by
+  })));
+
+  if (structJSON !== lastGroupsJSON) {
+    lastGroupsJSON = structJSON;
+    container.innerHTML = groups.map(conv => {
+      const initials = (conv.name || 'G').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      const avatarHtml = conv.avatar_url
+        ? `<img class="contact-avatar" src="${API_URL + conv.avatar_url}" alt="${initials}" style="object-fit:cover">`
+        : `<div class="contact-avatar group-avatar">${initials}</div>`;
+      const isCreator = conv.created_by === currentUser.id;
+      return `<div class="contact-row" data-convid="${conv.id}" onclick="selectGroup(${conv.id})">
+        ${avatarHtml}
+        <span class="contact-name">${esc(conv.name)}</span>
+        <span class="unread-dot"></span>
+        <button class="group-menu-btn" onclick="event.stopPropagation();openGroupMenu(event,${conv.id},${isCreator})" title="Group options">⋯</button>
+      </div>`;
+    }).join('');
+    // Restore active class after re-render
+    if (currentConvType === 'group' && currentConvId) {
+      const activeRow = container.querySelector(`.contact-row[data-convid="${currentConvId}"]`);
+      if (activeRow) activeRow.classList.add('active');
+    }
+  }
+
+  // Always update unread dots (without re-rendering HTML)
+  groups.forEach(conv => {
+    const row = container.querySelector(`.contact-row[data-convid="${conv.id}"]`);
+    if (!row) return;
+    setContactUnread(row, conv.unread_count > 0 && currentConvId !== conv.id);
+  });
+}
+
+function selectGroup(convId) {
+  currentConvType = 'group';
+  currentConvId   = convId;
+  lastDMJSON      = '';
+  clearInterval(pollTimer);
+  pollTimer = setInterval(fetchDMMessages, 2000);
+  fetchDMMessages();
+  fetch(`${API_URL}/conversations/${convId}/read`, {
+    method: 'PUT', headers: { 'Authorization': 'Bearer ' + token }
+  }).catch(() => {});
+  document.querySelectorAll('.contact-row').forEach(el => el.classList.remove('active'));
+  const target = document.querySelector(`.contact-row[data-convid="${convId}"]`);
+  if (target) { target.classList.add('active'); setContactUnread(target, false); }
+  closeGroupMenu();
+}
+
+// ─── GROUP ACTION MENU ────────────────────
+
+function openGroupMenu(event, convId, isCreator) {
+  closeGroupMenu();
+  currentMenuConvId = convId;
+  const menu = document.getElementById('group-action-menu');
+  menu.innerHTML = `
+    <div class="gam-item" onclick="openRenameGroup(${convId})">✏️ Rename</div>
+    <div class="gam-item" onclick="triggerGroupAvatarUpload(${convId})">🖼️ Upload avatar</div>
+    <div class="gam-item" onclick="leaveGroup(${convId})">🚪 Leave group</div>
+    ${isCreator ? `<div class="gam-item danger" onclick="deleteGroup(${convId})">🗑️ Delete group</div>` : ''}
+  `;
+  const rect = event.currentTarget.getBoundingClientRect();
+  menu.style.top  = (rect.bottom + 4) + 'px';
+  menu.style.left = Math.min(rect.left, window.innerWidth - 180) + 'px';
+  menu.classList.add('open');
+  setTimeout(() => document.addEventListener('click', closeGroupMenuOnOutside, { once: true }), 10);
+}
+
+function closeGroupMenuOnOutside(e) {
+  const menu = document.getElementById('group-action-menu');
+  if (menu && !menu.contains(e.target)) closeGroupMenu();
+}
+
+function closeGroupMenu() {
+  const menu = document.getElementById('group-action-menu');
+  if (menu) menu.classList.remove('open');
+  currentMenuConvId = null;
+}
+
+// ─── RENAME GROUP ─────────────────────────
+
+function openRenameGroup(convId) {
+  closeGroupMenu();
+  renameTargetId = convId;
+  document.getElementById('rg-name-input').value = '';
+  document.getElementById('rg-err').textContent = '';
+  document.getElementById('rg-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('rg-name-input').focus(), 50);
+}
+
+function closeRenameGroup() {
+  document.getElementById('rg-overlay').classList.remove('open');
+  renameTargetId = null;
+}
+
+function closeRGOnBg(e) {
+  if (e.target === document.getElementById('rg-overlay')) closeRenameGroup();
+}
+
+async function submitRenameGroup() {
+  const name = document.getElementById('rg-name-input').value.trim();
+  if (!name) { document.getElementById('rg-err').textContent = 'Please enter a name.'; return; }
+  try {
+    const res = await fetch(`${API_URL}/conversations/${renameTargetId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ name })
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      document.getElementById('rg-err').textContent = data.error || 'Failed to rename.';
+      return;
+    }
+    closeRenameGroup();
+    lastGroupsJSON = ''; // force re-render
+    fetchGroupList();
+  } catch {
+    document.getElementById('rg-err').textContent = 'Network error.';
+  }
+}
+
+// ─── GROUP AVATAR UPLOAD ──────────────────
+
+function triggerGroupAvatarUpload(convId) {
+  closeGroupMenu();
+  groupAvatarTargetId = convId;
+  document.getElementById('group-avatar-input').click();
+}
+
+async function onGroupAvatarSelected(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file || !groupAvatarTargetId) return;
+  const fd = new FormData();
+  fd.append('avatar', file);
+  try {
+    setStatus('Uploading avatar…');
+    const res = await fetch(`${API_URL}/conversations/${groupAvatarTargetId}/avatar`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token },
+      body: fd
+    });
+    if (!res.ok) { setStatus('Avatar upload failed.', true); return; }
+    setStatus('');
+    lastGroupsJSON = '';
+    fetchGroupList();
+  } catch {
+    setStatus('Avatar upload failed.', true);
+  }
+}
+
+// ─── LEAVE / DELETE GROUP ─────────────────
+
+async function leaveGroup(convId) {
+  closeGroupMenu();
+  if (!await showConfirm('Leave this group?', '🚪', 'Leave')) return;
+  try {
+    const res = await fetch(`${API_URL}/conversations/${convId}/members/${currentUser.id}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      alert(d.error || 'Failed to leave group.');
+      return;
+    }
+    // If we were in that group, switch to SkillUp
+    if (currentConvId === convId) selectContact('skillup');
+    lastGroupsJSON = '';
+    fetchGroupList();
+  } catch { alert('Failed to leave group.'); }
+}
+
+async function deleteGroup(convId) {
+  closeGroupMenu();
+  if (!await showConfirm('Delete this group permanently?', '🗑️', 'Delete')) return;
+  try {
+    const res = await fetch(`${API_URL}/conversations/${convId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      alert(d.error || 'Failed to delete group.');
+      return;
+    }
+    if (currentConvId === convId) selectContact('skillup');
+    lastGroupsJSON = '';
+    fetchGroupList();
+  } catch { alert('Failed to delete group.'); }
+}
+
+// ─── CREATE GROUP ─────────────────────────
+
+let _allUsersCache = [];
+
+async function openCreateGroup() {
+  cgSelectedIds.clear();
+  cgPendingAvatar = null;
+  document.getElementById('cg-name-input').value = '';
+  document.getElementById('cg-err').textContent = '';
+  document.getElementById('cg-avatar-preview').textContent = '👥';
+  document.getElementById('cg-avatar-preview').style.display = '';
+  const wrap = document.getElementById('cg-avatar-wrap');
+  const existingImg = wrap.querySelector('img');
+  if (existingImg) existingImg.remove();
+  document.getElementById('cg-overlay').classList.add('open');
+
+  // Load user list
+  try {
+    if (!_allUsersCache.length) {
+      const res = await fetch(API_URL + '/auth/users', { headers: { 'Authorization': 'Bearer ' + token } });
+      const { users } = await res.json();
+      _allUsersCache = users;
+    }
+    renderCGMembers(_allUsersCache);
+  } catch {
+    document.getElementById('cg-members-list').innerHTML =
+      '<div style="padding:8px;color:var(--muted);font-size:13px">Could not load users.</div>';
+  }
+}
+
+function renderCGMembers(users) {
+  const others = users.filter(u => u.id !== currentUser.id);
+  document.getElementById('cg-members-list').innerHTML = others.map(u => {
+    const initials = u.full_name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    const avatarHtml = u.avatar_url
+      ? `<img style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0" src="${API_URL + u.avatar_url}" alt="${initials}">`
+      : `<div style="width:30px;height:30px;border-radius:50%;background:#3a3060;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#a090ff;flex-shrink:0">${initials}</div>`;
+    return `<div class="cg-member-row" id="cgm-${u.id}" onclick="toggleCGMember(${u.id})">
+      ${avatarHtml}
+      <span style="font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(u.full_name)}</span>
+      <span class="cg-member-check" id="cgmc-${u.id}">✓</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleCGMember(userId) {
+  if (cgSelectedIds.has(userId)) {
+    cgSelectedIds.delete(userId);
+    document.getElementById(`cgm-${userId}`)?.classList.remove('selected');
+  } else {
+    cgSelectedIds.add(userId);
+    document.getElementById(`cgm-${userId}`)?.classList.add('selected');
+  }
+}
+
+function onCGAvatarSelected(input) {
+  const file = input.files[0];
+  input.value = '';
+  if (!file) return;
+  cgPendingAvatar = file;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wrap = document.getElementById('cg-avatar-wrap');
+    document.getElementById('cg-avatar-preview').style.display = 'none';
+    let img = wrap.querySelector('img');
+    if (!img) { img = document.createElement('img'); wrap.appendChild(img); }
+    img.src = e.target.result;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+  };
+  reader.readAsDataURL(file);
+}
+
+function closeCreateGroup() {
+  document.getElementById('cg-overlay').classList.remove('open');
+  cgSelectedIds.clear();
+  cgPendingAvatar = null;
+}
+
+function closeCGOnBg(e) {
+  if (e.target === document.getElementById('cg-overlay')) closeCreateGroup();
+}
+
+async function submitCreateGroup() {
+  if (cgSelectedIds.size === 0) {
+    document.getElementById('cg-err').textContent = 'Please select at least one member.';
+    return;
+  }
+  document.getElementById('cg-err').textContent = '';
+  const btn = document.querySelector('#cg-overlay .modal-btn-primary');
+  if (btn) btn.disabled = true;
+
+  const name = document.getElementById('cg-name-input').value.trim() || undefined;
+  try {
+    const res = await fetch(API_URL + '/conversations/groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ name, member_ids: [...cgSelectedIds] })
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      document.getElementById('cg-err').textContent = d.error || 'Failed to create group.';
+      if (btn) btn.disabled = false;
+      return;
+    }
+    const conv = await res.json();
+
+    // Upload avatar if one was selected
+    if (cgPendingAvatar && conv.id) {
+      const fd = new FormData();
+      fd.append('avatar', cgPendingAvatar);
+      await fetch(`${API_URL}/conversations/${conv.id}/avatar`, {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer ' + token },
+        body: fd
+      }).catch(() => {});
+    }
+
+    closeCreateGroup();
+    lastGroupsJSON = '';
+    await fetchGroupList();
+    // Switch into the new group
+    selectGroup(conv.id);
+  } catch {
+    document.getElementById('cg-err').textContent = 'Network error.';
+    if (btn) btn.disabled = false;
+  }
+}
+
 // ─── UNREAD BACKGROUND POLL ───────────────
 
 function setContactUnread(rowEl, hasUnread) {
@@ -2108,26 +2736,30 @@ function setContactUnread(rowEl, hasUnread) {
 }
 
 async function bgPollUnread() {
-  if (currentConvType === 'skillup') {
-    // Check DMs for unread messages
-    try {
-      const res = await fetch(API_URL + '/conversations', {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
-      if (!res.ok) return;
-      const { conversations } = await res.json();
-      conversations.forEach(conv => {
-        if (conv.type !== 'dm') return;
-        const partner = (conv.members || []).find(m => m.id !== currentUser.id);
-        if (!partner) return;
-        setContactUnread(
-          document.querySelector(`.contact-row[data-uid="${partner.id}"]`),
-          conv.unread_count > 0
-        );
-      });
-    } catch {}
-  } else {
-    // Check SkillUp for new messages while we're in a DM
+  // Always fetch conversations — updates DM + group unread dots and group list
+  try {
+    const res = await fetch(API_URL + '/conversations', {
+      headers: { 'Authorization': 'Bearer ' + token }
+    });
+    if (!res.ok) return;
+    const { conversations } = await res.json();
+
+    // DM unread dots
+    conversations.filter(c => c.type === 'dm').forEach(conv => {
+      const partner = (conv.members || []).find(m => m.id !== currentUser.id);
+      if (!partner) return;
+      setContactUnread(
+        document.querySelector(`.contact-row[data-uid="${partner.id}"]`),
+        conv.unread_count > 0 && currentConvId !== conv.id
+      );
+    });
+
+    // Render/update group sidebar + group unread dots
+    renderGroupList(conversations);
+  } catch {}
+
+  // Check SkillUp for new messages when not in SkillUp
+  if (currentConvType !== 'skillup') {
     try {
       const res = await fetch(API_URL + '/messages', {
         headers: { 'Authorization': 'Bearer ' + token }
@@ -2137,7 +2769,7 @@ async function bgPollUnread() {
       if (!messages.length) return;
       const maxId = Math.max(...messages.map(m => m.id));
       if (lastViewedSkillupMsgId === 0) {
-        lastViewedSkillupMsgId = maxId; // init — don't show dot on first check
+        lastViewedSkillupMsgId = maxId;
       } else if (maxId > lastViewedSkillupMsgId) {
         setContactUnread(document.getElementById('contact-skillup'), true);
       }
